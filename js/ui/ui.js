@@ -8,8 +8,8 @@
 
   const NAV = [
     ["home", "🏠", "Tổng quan"], ["squad", "👥", "Đội hình"], ["tactics", "📋", "Chiến thuật"], ["fixtures", "📅", "Lịch đấu"],
-    ["tables", "🏆", "Bảng xếp hạng"], ["transfers", "💱", "Chuyển nhượng"], ["training", "🏋️", "Tập luyện"], ["youth", "🌱", "Học viện"],
-    ["news", "📰", "Tin tức"], ["staff", "🧑‍💼", "Nhân sự"], ["finance", "💰", "Tài chính"], ["stats", "📊", "Thống kê"], ["inbox", "✉️", "Hộp thư"], ["club", "🏟️", "CLB & Sự nghiệp"],
+    ["tables", "🏆", "Bảng xếp hạng"], ["transfers", "💱", "Chuyển nhượng"], ["scouting", "🔭", "Tuyển trạch"], ["training", "🏋️", "Tập luyện"], ["youth", "🌱", "Học viện"],
+    ["news", "📰", "Tin tức"], ["staff", "🧑‍💼", "Nhân sự"], ["board", "🎯", "Ban lãnh đạo"], ["finance", "💰", "Tài chính"], ["stats", "📊", "Thống kê"], ["inbox", "✉️", "Hộp thư"], ["club", "🏟️", "CLB & Sự nghiệp"],
   ];
 
   const App = {

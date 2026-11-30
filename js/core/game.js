@@ -249,6 +249,7 @@
       }
       Object.assign(s.board, { target, targetText: text, expectedRank: rank });
       if (initial) s.board.confidence = 65;
+      if (FC.career) { FC.career.setObjectives(this, initial); FC.career.ensure(s); }
     },
     changeConfidence(d) {
       const b = this.s.board;
@@ -480,6 +481,7 @@
         p.morale = U.clamp(p.morale + (won ? 2 : lost ? -2.5 : 0) + (r.r >= 7.5 ? 1.5 : r.r < 5.8 ? -1.5 : 0), 5, 100);
         if (pid === res.motm) st.motm++;
       }
+      if (FC.career) { FC.career.afterAnyMatch(s, res); if (isUser) FC.career.afterUserMatch(this, res); }
       res.goals.forEach((gs) => gs.forEach((g) => {
         const p = s.players[g.pid];
         if (p) { p.stats.goals++; p.career.goals++; }
@@ -632,6 +634,7 @@
         }
       }
       this.trainingWeek();
+      if (FC.career) FC.career.weekly(this);
       for (const m of Object.values(s.managers)) {
         if (!m.club || m.fam >= 1) continue;
         const g = m.id === "user" ? 0.022 * (0.7 + this.staffRating("assistant") / 30) * (s.training.focus === "tactical" ? 1.3 : 1) : 0.03;
@@ -667,7 +670,7 @@
         if (fa) { TR.moveTo(s, fa, c.id, 0, TR.wageDemand(s, fa, c.id), U.randInt(1, 3)); this.reportDeal({ pid: fa.id, from: null, to: c.id, fee: 0 }); }
       }
       const day = U.toDate(s.date).getUTCDate();
-      if (day <= 7) { this.monthlyReview(); EV.monthlyManagers(this); }
+      if (day <= 7) { this.monthlyReview(); EV.monthlyManagers(this); if (FC.career) FC.career.monthly(this); }
       if (u.money < -30) this.changeConfidence(-2);
       if (s.fans < 20) this.changeConfidence(-1);
       if (s.board.confidence <= 0 && !s.sacked) this.sack();
@@ -913,7 +916,7 @@
       this.s.inbox.forEach((m) => { if (m.actions && m.type === "offer" && !m.actions.some((a) => live.has(a.id))) m.actions = null; });
     },
 
-    signPlayer(pid, fee, wage, years) {
+    signPlayer(pid, fee, wage, years, terms) {
       const s = this.s;
       const p = s.players[pid];
       const u = this.user;
@@ -922,6 +925,7 @@
       if (fee > u.transferBudget + 0.001) return { ok: false, msg: "Không đủ ngân sách chuyển nhượng." };
       const from = p.clubId ? s.clubs[p.clubId].name : "tự do";
       TR.moveTo(s, p, u.id, fee, wage, years);
+      if (terms && FC.career) FC.career.applyTerms(this, pid, Object.assign({}, terms, { wage, years }));
       s.shortlist = s.shortlist.filter((x) => x !== pid);
       if (p.ovr >= 80) s.fans = U.clamp(s.fans + 5, 0, 100);
       this.mail("Giám đốc thể thao", `Hoàn tất chiêu mộ ${p.name}`, `${p.name} (${p.pos}, ${p.ovr}) đã gia nhập từ ${from}. Phí: ${fee ? U.money(fee) : "miễn phí"}, lương ${U.wage(wage)}, hợp đồng ${years} năm.`, "transfer");
@@ -1003,6 +1007,7 @@
       if (myMove && myMove.dir === "down") d -= 25;
       if (myMove && myMove.dir === "up") d += 20;
       this.changeConfidence(d);
+      if (FC.career) FC.career.seasonEndBoard(this);
       s.lastSummary = summary;
       if (this.seasonNo() >= MAX_SEASONS) { s.careerOver = true; return; }
       if (s.board.confidence <= 0) this.sack();
@@ -1125,6 +1130,7 @@
       const bonus = last && last.met ? 1.25 : 0.9;
       const tierF = FC.LEAGUES[u.league].tier === 2 ? 0.4 : 1;
       u.transferBudget = Math.max(5, Math.round((Math.max(0, u.transferBudget) * 0.5 + (10 + (u.rep - 55) * 3) * bonus * tierF) * 10) / 10);
+      if (FC.career) FC.career.applyBudgetModifier(this);
       s.seasonEnded = false;
       s.youthIntakeDone = false;
       s.date = `${s.season}-07-01`;
@@ -1183,6 +1189,7 @@
       const s = JSON.parse(raw);
       if (s.v !== 2) return false;
       this.s = s;
+      if (FC.career) FC.career.ensure(s);
       return true;
     },
     saveMeta(slot) { try { return JSON.parse(localStorage.getItem("pitchboss27_meta_" + slot)); } catch (e) { return null; } },
