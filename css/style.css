@@ -346,3 +346,5 @@ table.tbl { width: 100%; border-collapse: collapse; }
 /* Sân 2D người que */
 .viz-wrap { width: 100%; border-radius: 10px; overflow: hidden; background: #1d5f2a; line-height: 0; }
 .viz-wrap canvas { display: block; width: 100%; }
+
+.pitch .slot .rl { font-size: 9px; font-weight: 700; color: #fff; background: rgba(0,0,0,.45); border-radius: 4px; padding: 0 4px; margin-top: 1px; white-space: nowrap; }

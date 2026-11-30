@@ -173,6 +173,8 @@
     const t = u.tactics;
     if (!t.lineup || t.lineup.length !== PL.FORMATIONS[t.formation].length) G.autoPick(u);
     const st = App.st.tac || (App.st.tac = { sel: null });
+    const TT = FC.tactics;
+    TT.ensureTactics(u, G.userMgr.phil);
     const slots = PL.FORMATIONS[t.formation];
     const used = new Set(t.lineup.filter(Boolean));
     const benchIds = (t.bench || []).filter((id) => !used.has(id) && u.players.includes(id) && !G.s.players[id].res);
@@ -197,6 +199,7 @@
         return `<div class="slot ${p ? "" : "empty"} ${selected ? "sel" : ""}" style="left:${sl[1]}%;top:${sl[2]}%" data-act="tacSlot" data-id="${i}">
           <div class="dot">${p ? p.ovr : "+"}</div>
           <div class="nm">${p ? esc(p.name.split(" ").slice(-1)[0]) : "Trống"}</div>
+          ${p ? `<div class="rl">${esc(TT.roleDef(sl[0], t.roles[i] || TT.bestRole(p, sl[0])).short)}${t.ins[i] && Object.values(t.ins[i]).some(Boolean) ? " ✎" : ""}</div>` : ""}
           ${p ? `<div class="fitbar"><i style="width:${p.fitness}%;${p.fitness < 70 ? "background:#ffb347" : ""}"></i></div>` : ""}
           <div class="sp ${fam < 0.93 ? "warn" : ""}">${sl[0]}${p && fam < 0.93 ? " ⚠" : ""}${p && (p.injury > 0 || p.suspended > 0) ? " ⛔" : ""}</div></div>`;
       }).join("")}</div>`;
@@ -215,7 +218,8 @@
             <button class="btn sm" data-act="autoPickRotate">🔄 Xoay tua (ưu tiên thể lực)</button>
           </div>
           <div style="max-width:480px;margin:0 auto">${pitch}</div>
-          <p class="tiny muted center">Bấm vào một cầu thủ trên sân rồi chọn cầu thủ khác (trên sân, dự bị hoặc dự trữ) để hoán đổi. ⚠ = sai vị trí sở trường.</p>
+          <p class="tiny muted center">Bấm vào một cầu thủ trên sân để giao <b>vai trò & chỉ đạo cá nhân</b>; bấm tiếp cầu thủ khác (trên sân, dự bị, dự trữ) để hoán đổi. ⚠ = sai vị trí sở trường. ✎ = có chỉ đạo riêng.</p>
+          ${st.sel && st.sel.type === "slot" && t.lineup[st.sel.i] ? rolePanel(st.sel.i) : `<div class="row" style="justify-content:center;gap:8px"><button class="btn sm" data-act="tacBoard">📋 Bảng vai trò toàn đội</button><button class="btn sm" data-act="tacRolesAuto">🤖 Vai trò phù hợp nhất</button></div>`}
         </div>
         <div class="col">
           <div class="card"><h3>🧠 Triết lý bóng đá</h3>
@@ -223,6 +227,10 @@
             <p class="small muted" style="margin:8px 0">${esc(phil.desc)}</p>
             <div class="small">Mức độ thấm nhuần: <b>${Math.round(um.fam * 100)}%</b></div>${h.bar(um.fam * 100)}
             <p class="tiny muted">Đổi triết lý sẽ đưa mức thấm nhuần về 30%. Trợ lý giỏi & trọng tâm tập "Chiến thuật" giúp tăng nhanh hơn. Hiệu quả triết lý tỉ lệ với mức thấm nhuần.</p>
+          </div>
+          <div class="card"><h3>🧩 Chiến thuật đội</h3>
+            <select data-change="tacPreset" style="width:100%;margin-bottom:10px"><option value="">— Áp dụng mẫu chiến thuật —</option>${Object.entries(TT.PRESETS).map(([k, pr]) => `<option value="${k}">${esc(pr.name)}</option>`).join("")}</select>
+            <div class="col">${Object.entries(TT.TEAM).map(([k, T]) => `<div><div class="small muted">${T.name}</div><div class="sel-pill">${T.opts.map((o, v) => `<button class="${t[k] === v ? "on" : ""}" data-act="tacTeam" data-k="${k}" data-v="${v}" title="${esc(T.desc[v] || "")}">${o}</button>`).join("")}</div>${T.desc[t[k]] ? `<div class="tiny muted" style="margin-top:3px">${esc(T.desc[t[k]])}</div>` : ""}</div>`).join("")}</div>
           </div>
           <div class="card"><h3>⚙️ Chỉ đạo</h3><div class="col">
             ${slider("mentality", MENT, t.mentality)}${slider("pressing", PRESS, t.pressing)}${slider("tempo", TEMPO, t.tempo)}
@@ -239,6 +247,43 @@
         </div>
       </div>`;
   };
+  function rolePanel(i) {
+    const u = G.user, t = u.tactics, TT = FC.tactics;
+    const pos = PL.FORMATIONS[t.formation][i][0];
+    const p = G.s.players[t.lineup[i]];
+    const cur = t.roles[i] || TT.bestRole(p, pos);
+    const stars = (v) => { const n = Math.round(v * 5); return `<span style="color:var(--gold)">${"★".repeat(n)}</span><span class="muted">${"★".repeat(5 - n)}</span>`; };
+    const roles = Object.entries(TT.rolesFor(pos)).map(([k, r]) => `<label class="list-item" style="cursor:pointer;align-items:flex-start;padding:8px;border-radius:8px;${cur === k ? "background:color-mix(in srgb,var(--accent) 14%,transparent)" : ""}"><input type="radio" name="role${i}" ${cur === k ? "checked" : ""} data-change="tacRole" data-slot="${i}" value="${k}"><div class="grow"><div class="b small">${esc(r.name)} <span class="tiny">${stars(TT.suit(p, pos, k))}</span></div><div class="tiny muted">${esc(r.desc)}</div></div></label>`).join("");
+    const ins = t.ins[i] || {};
+    const instr = pos === "GK" ? "" : Object.entries(TT.INSTR).map(([k, I]) => `<div><div class="tiny muted">${I.name}</div><div class="sel-pill">${I.opts.map((o, v) => `<button class="${(ins[k] || 0) === v - 1 ? "on" : ""}" data-act="tacIns" data-slot="${i}" data-k="${k}" data-v="${v - 1}">${o}</button>`).join("")}</div></div>`).join("");
+    return `<div class="card" style="box-shadow:none;margin-top:10px"><div class="row between"><h3 style="margin:0">🎯 ${esc(p.name)} · ${pos}</h3><button class="btn sm ghost" data-act="tacDesel">✕</button></div>
+      <div class="tiny muted" style="margin:4px 0 8px">Sao = mức phù hợp của vai trò với chỉ số cầu thủ (càng nhiều sao càng hiệu quả).</div>
+      <div class="col" style="gap:4px">${roles}</div>
+      ${instr ? `<h4 style="margin:12px 0 6px">Chỉ đạo cá nhân</h4><div class="col">${instr}</div><button class="btn sm" style="margin-top:8px" data-act="tacInsReset" data-slot="${i}">Xoá chỉ đạo riêng</button>` : ""}</div>`;
+  }
+  App.on("tacTeam", function (d) { G.user.tactics[d.k] = +d.v; this.render(); });
+  App.on("tacPreset", function (d, el) { if (!el.value) return; FC.tactics.applyPreset(G.user, el.value); this.toast(`Đã áp dụng mẫu: ${esc(FC.tactics.PRESETS[el.value].name)}`); this.render(); });
+  App.on("tacRole", function (d, el) { G.user.tactics.roles[+d.slot] = el.value; this.render(); });
+  App.on("tacIns", function (d) { const t = G.user.tactics; const i = +d.slot; t.ins[i] = Object.assign({}, t.ins[i] || {}, { [d.k]: +d.v }); this.render(); });
+  App.on("tacInsReset", function (d) { G.user.tactics.ins[+d.slot] = null; this.render(); });
+  App.on("tacDesel", function () { App.st.tac.sel = null; this.render(); });
+  App.on("tacRolesAuto", function () {
+    const t = G.user.tactics, TT = FC.tactics;
+    t.roles = PL.FORMATIONS[t.formation].map((sl, i) => (t.lineup[i] ? TT.bestRole(G.s.players[t.lineup[i]], sl[0]) : null));
+    this.toast("Đã chọn vai trò phù hợp nhất cho từng cầu thủ."); this.render();
+  });
+  App.on("tacBoard", function () {
+    const t = G.user.tactics, TT = FC.tactics;
+    const rows = PL.FORMATIONS[t.formation].map((sl, i) => {
+      const p = t.lineup[i] ? G.s.players[t.lineup[i]] : null;
+      if (!p) return "";
+      const cur = t.roles[i] || TT.bestRole(p, sl[0]);
+      const ins = t.ins[i] || {};
+      const insTxt = Object.entries(ins).filter(([, v]) => v).map(([k, v]) => TT.INSTR[k].opts[v + 1]).join(", ");
+      return `<tr><td>${h.pos(sl[0])}</td><td><b>${esc(p.name)}</b></td><td><select data-change="tacRole" data-slot="${i}">${Object.entries(TT.rolesFor(sl[0])).map(([k, r]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(r.name)} (${Math.round(TT.suit(p, sl[0], k) * 5)}★)</option>`).join("")}</select></td><td class="tiny muted">${esc(insTxt) || "—"}</td></tr>`;
+    }).join("");
+    this.modal("Bảng vai trò toàn đội", `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>VT</th><th>Cầu thủ</th><th>Vai trò</th><th>Chỉ đạo riêng</th></tr></thead><tbody>${rows}</tbody></table></div><p class="tiny muted">Đổi vai trò ở đây sẽ áp dụng ngay. Để đặt chỉ đạo riêng, bấm vào cầu thủ trên sân.</p>`, { size: "wide", onClose: () => this.render() });
+  });
   App.on("setPhil", function (d, el) {
     const old = G.userMgr.phil;
     if (old === el.value) return;
@@ -249,6 +294,8 @@
     const u = G.user;
     const old = u.tactics.lineup || [];
     u.tactics.formation = el.value;
+    u.tactics.roles = null; u.tactics.ins = null;
+    FC.tactics.ensureTactics(u, G.userMgr.phil);
     const slots = PL.FORMATIONS[el.value];
     const pool = old.filter(Boolean).map((id) => G.s.players[id]).filter(Boolean);
     const lineup = new Array(slots.length).fill(null);

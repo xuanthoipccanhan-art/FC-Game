@@ -211,7 +211,7 @@
 
   FC.players = {
     PERSONALITIES, personality,
-    POS, POS_VI, GROUP, POS_ORDER, FORMATIONS, LINE_W, ATTR_NAMES, GK_ATTR_NAMES,
+    POS, POS_VI, GROUP, POS_ORDER, FORMATIONS, LINE_W, ATTR_NAMES, GK_ATTR_NAMES, ATTR_T, GK_T: [1, -1, -10, 2, -35, 0],
     familiarity, genAttrs, potentialFor, calcValue, baseWage, makePlayer, newStats, avgRating, applyOvrDelta,
     available, effective, autoLineup, shirtNumbers,
   };

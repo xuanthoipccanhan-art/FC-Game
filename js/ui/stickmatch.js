@@ -204,14 +204,20 @@
       if (this.mode !== "play") return this.kickoffPos(f);
       const bp = this.prog(i, b.x);
       const inPoss = this.poss === i;
+      const T = FC.tactics, sh = T && f.slot.role ? T.vizShift(f.slot) : { pa: 0, da: 0, l: 0 };
+      const tac = (this.sim.sides[i] && this.sim.sides[i].tactics) || {};
       if (this.isGK(f)) {
-        const p = 0.035 + clamp(bp, 0, 1) * 0.09;
+        const p = 0.035 + clamp(bp, 0, 1) * 0.09 + (inPoss ? sh.pa : sh.da) + (tac.line === 2 ? 0.02 : 0);
         return { x: this.fromProg(i, p), y: CY + (b.y - CY) * 0.22 };
       }
       const d = (100 - f.slot.y) / 100;
       let a = 0.1 + d * 0.52 + (inPoss ? 0.1 : -0.03) + (bp - 0.5) * 0.36 + this.push[i];
+      a += (inPoss ? sh.pa : sh.da) + ((tac.line != null ? tac.line : 1) - 1) * (inPoss ? 0.03 : 0.055);
       a = clamp(a, 0.06, 0.93);
-      const ly = this.latY(i, f.slot.x);
+      let ly = this.latY(i, f.slot.x);
+      ly = CY + (ly - CY) * [0.8, 1, 1.12][tac.width != null ? tac.width : 1];
+      ly += (CY - ly) * clamp(inPoss ? sh.l : sh.l * 0.35, -0.6, 0.85);
+      ly = clamp(ly, 2, W - 2);
       const y = ly + (b.y - ly) * 0.24 + Math.sin(this.t * 0.6 + f.seed) * 1.8;
       return { x: this.fromProg(i, a) + Math.cos(this.t * 0.45 + f.seed) * 1.5, y: clamp(y, 1.5, W - 1.5) };
     }

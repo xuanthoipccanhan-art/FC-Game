@@ -181,7 +181,7 @@
       const tot = st.poss[0] + st.poss[1] || 1;
       const p0 = Math.round((st.poss[0] / tot) * 100);
       $("m-stats").innerHTML = statRow("Kiểm soát bóng", p0, 100 - p0, (x) => x + "%") + statRow("Dứt điểm", st.shots[0], st.shots[1]) + statRow("Trúng đích", st.sot[0], st.sot[1]) +
-        statRow("xG", st.xg[0], st.xg[1], (x) => x.toFixed(2)) + statRow("Phạt góc", st.corners[0], st.corners[1]) + statRow("Phạm lỗi", st.fouls[0], st.fouls[1]) + statRow("Thẻ vàng", st.yc[0], st.yc[1]);
+        statRow("xG", st.xg[0], st.xg[1], (x) => x.toFixed(2)) + statRow("Phạt góc", st.corners[0], st.corners[1]) + statRow("Rê bóng thành công", st.drib[0], st.drib[1]) + statRow("Tạt bóng", st.cross[0], st.cross[1]) + statRow("Đánh chặn", st.intercept[0], st.intercept[1]) + statRow("Phạm lỗi", st.fouls[0], st.fouls[1]) + statRow("Thẻ vàng", st.yc[0], st.yc[1]);
       const mom = U.clamp(0.5 + (sim.momentum[0] - sim.momentum[1]) * 0.15 + (p0 - 50) / 200, 0.1, 0.9);
       $("m-mom").style.width = mom * 100 + "%";
       const my = sim.sides[me];
@@ -296,11 +296,15 @@
         <div><div class="small muted">Tâm lý thi đấu</div><div class="sel-pill">${MENT.map((l, i) => `<button data-t="mentality" data-v="${i - 2}" class="${t.mentality === i - 2 ? "on" : ""}">${l}</button>`).join("")}</div></div>
         <div><div class="small muted">Pressing</div><div class="sel-pill">${["Thấp", "Vừa", "Cao"].map((l, i) => `<button data-t="pressing" data-v="${i}" class="${t.pressing === i ? "on" : ""}">${l}</button>`).join("")}</div></div>
         <div><div class="small muted">Nhịp độ</div><div class="sel-pill">${["Chậm", "Vừa", "Nhanh"].map((l, i) => `<button data-t="tempo" data-v="${i}" class="${t.tempo === i ? "on" : ""}">${l}</button>`).join("")}</div></div>
-        <p class="tiny muted">Pressing & nhịp độ cao giúp chiếm thế trận nhưng làm cầu thủ mệt nhanh hơn. Tấn công tổng lực tăng sức tấn công nhưng hở sườn phòng ngự.</p></div>`, () => { ui.paused = wasPaused; update(); });
+        ${Object.entries(FC.tactics.TEAM).map(([k, T]) => `<div><div class="small muted">${T.name}</div><div class="sel-pill">${T.opts.map((l, i) => `<button data-t="${k}" data-v="${i}" class="${t[k] === i ? "on" : ""}">${l}</button>`).join("")}</div></div>`).join("")}
+        <p class="tiny muted">Pressing & nhịp độ cao giúp chiếm thế trận nhưng làm cầu thủ mệt nhanh hơn. Tấn công tổng lực tăng sức tấn công nhưng hở sườn phòng ngự. Hàng thủ dâng cao dễ bị phản công.</p>
+        <h4 style="margin:6px 0 0">🎯 Vai trò trên sân</h4>
+        <div class="tbl-wrap"><table class="tbl small"><tbody>${sim.sides[me].onPitch.map((sl) => { const pl = s.players[sl.pid]; return `<tr><td>${h.pos(sl.pos)}</td><td>${esc(pl.name)}</td><td><select data-role="${sl.pid}">${Object.entries(FC.tactics.rolesFor(sl.pos)).map(([k, r]) => `<option value="${k}" ${sl.role === k ? "selected" : ""}>${esc(r.name)} (${Math.round(FC.tactics.suit(pl, sl.pos, k) * 5)}★)</option>`).join("")}</select></td></tr>`; }).join("")}</tbody></table></div></div>`, () => { ui.paused = wasPaused; update(); });
       m.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => {
         sim.setTactics(me, { [b.dataset.t]: +b.dataset.v });
         m.querySelectorAll(`[data-t="${b.dataset.t}"]`).forEach((x) => x.classList.toggle("on", x === b));
       }));
+      m.querySelectorAll("[data-role]").forEach((sel) => (sel.onchange = () => sim.setRole(me, sel.dataset.role, sel.value)));
     };
 
     wrap.querySelectorAll("[data-sp]").forEach((b) => (b.onclick = () => {
