@@ -48,6 +48,7 @@ hoặc tới sự kiện cần bạn quyết định.
 | **HLV & triết lý** | HLV thật của từng CLB với 7 triết lý: Kiểm soát bóng, Gegenpressing, Phản công, Phòng ngự số đông, Bóng dài trực diện, Đánh biên, Thực dụng. Triết lý ảnh hưởng mô phỏng và cần thời gian để đội "thấm nhuần" |
 | **Ghế nóng** | HLV AI bị sa thải khi thành tích kém, HLV tự do (Guardiola, Klopp, Ancelotti…) và cựu cầu thủ lấy bằng HLV thay thế. Bản thân bạn cũng có thể bị sa thải và nhận lời mời từ CLB ở giải khác |
 | **Sân 2D người que** | Trận đấu được diễn lại trên sân 2D bằng 22 cầu thủ người que mặc màu áo CLB: chuyền bóng, pressing, tấn công biên, căng ngang, dứt điểm, thủ môn bay người, phạt đền, phạt góc, phạm lỗi & trọng tài rút thẻ, chấn thương, thay người, ăn mừng bàn thắng. Mọi pha bóng bám đúng kết quả của engine mô phỏng; tỉ số và bình luận chỉ hiện khi pha bóng diễn ra trên sân. Có nút ẩn/hiện, tốc độ 1×–8× (tốc độ cao chỉ diễn bàn thắng, phạt đền, thẻ đỏ) |
+| **Đồ họa trận đấu** | Sân vận động 2 tầng với hàng nghìn CĐV mặc màu áo hai đội (nhảy lên khi đội nhà ghi bàn, đèn flash máy ảnh), bảng LED chạy chữ, đèn pha. Thời tiết & thời điểm thay đổi theo trận (ngày/hoàng hôn/đêm, mưa, tuyết, nhiều mây). Máy quay truyền hình bám bóng, tự zoom vào phạt đền/bàn thắng, rung khi ghi bàn; nút chuyển "Góc TV / Toàn sân". **Phát lại chậm** mỗi bàn thắng, vệt bóng, bụi cỏ, pháo giấy, bảng tỉ số kiểu TV, bản đồ nhỏ. Âm thanh tổng hợp (khán giả, còi, tiếng sút, tiếng gầm khi có bàn) có nút bật/tắt |
 | **Mạng lưới tuyển trạch** | Thuê 2–5 tuyển trạch viên (1–20 sao), giao nhiệm vụ theo châu lục/quốc gia, vị trí, độ tuổi, thời gian. Tiềm năng của cầu thủ ngoài CLB hiển thị dạng khoảng (vd. 75–92) và chỉ số chi tiết bị ẩn (??) cho tới khi đủ hiểu biết; báo cáo xếp hạng A+ → D |
 | **Phát triển cầu thủ** | Kế hoạch riêng từng người: trọng tâm chỉ số (đổi lại chỉ số đối lập giảm nhẹ), học vị trí mới (vị trí cũ thành vị trí phụ). **Độ nhạy bóng** tăng khi ra sân, giảm khi ngồi ngoài và ảnh hưởng sức mạnh trong trận. **Tiềm năng động** tăng/giảm mỗi tháng theo phong độ |
 | **Đàm phán hợp đồng** | Lương, thời hạn, **vai trò hứa hẹn** (Ngôi sao → Dự bị), thưởng ký hợp đồng, phí người đại diện, điều khoản giải phóng. Người đại diện chấm điểm từng điều khoản, đưa đề nghị ngược lại và có thể bỏ bàn đàm phán. Thất hứa thời gian thi đấu → cầu thủ mất tinh thần, đòi ra đi |
@@ -137,7 +138,7 @@ js/core/events.js         Tin đồn, drama, họp báo, thay HLV, đội tuyể
 js/core/career.js         Tuyển trạch, phát triển cầu thủ, đàm phán hợp đồng, mục tiêu ban lãnh đạo
 js/core/game.js           Tiến trình sự nghiệp, tài chính, ban lãnh đạo, mùa giải
 js/core/store.js          Lưu trữ IndexedDB
-js/ui/                    Các màn hình giao diện (stickmatch.js = sân 2D người que)
+js/ui/                    Các màn hình giao diện (stickmatch.js = sân 2D người que, stickfx.js = đồ họa sân vận động, máy quay, phát lại, âm thanh)
 logos/                    (Tuỳ chọn) logo thật do bạn tự thêm
 ```
 

@@ -128,7 +128,7 @@
         <div class="center tiny muted" style="margin-top:4px">${h.compTag(f)} ${CP.roundLabel(s, f)} · ${f.neutral ? "Sân trung lập" : esc(home.stadium)}</div></div>
       <div class="match-body">
         <div class="col">
-          <div class="card viz-card" id="m-vizcard"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0">🎥 Trực tiếp sân cỏ</h3><button class="btn sm" id="m-viz">Ẩn sân 2D</button></div><div class="viz-wrap"><canvas id="m-canvas"></canvas></div></div>
+          <div class="card viz-card" id="m-vizcard"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0">🎥 Trực tiếp sân cỏ</h3><div class="row" style="gap:6px"><button class="btn sm" id="m-cam" title="Góc máy">🎥 TV</button><button class="btn sm" id="m-snd" title="Âm thanh">🔊</button><button class="btn sm" id="m-viz">Ẩn sân 2D</button></div></div><div class="viz-wrap"><canvas id="m-canvas"></canvas></div></div>
           <div class="card"><div class="row wrap between">
             <div class="row speed">${SPEEDS.map((sp, i) => `<button class="btn sm ${ui.speed === i ? "on" : ""}" data-sp="${i}">${sp.label}</button>`).join("")}</div>
             <div class="row wrap"><button class="btn sm" id="m-pause">⏸ Tạm dừng</button><button class="btn sm" id="m-subs">🔁 Thay người</button><button class="btn sm" id="m-tac">⚙️ Chỉ đạo</button><button class="btn sm" id="m-skip">⏭ Tới cuối</button></div>
@@ -228,6 +228,7 @@
     const closeLive = () => {
       stop();
       viz.destroy();
+      if (FC.matchSound) FC.matchSound.bed(0), FC.matchSound.enable(false);
       wrap.remove();
       document.body.style.overflow = "";
     };
@@ -326,6 +327,16 @@
       $("m-viz").textContent = viz.enabled ? "Ẩn sân 2D" : "🎥 Hiện sân 2D";
       wrap.querySelector(".viz-wrap").style.display = viz.enabled ? "" : "none";
     };
+    const syncFxBtns = () => {
+      const cam = s.settings.cam || "tv";
+      $("m-cam").textContent = cam === "tv" ? "🎥 Góc TV" : "🗺️ Toàn sân";
+      $("m-snd").textContent = s.settings.sound === false ? "🔇" : "🔊";
+    };
+    $("m-cam").onclick = () => { s.settings.cam = (s.settings.cam || "tv") === "tv" ? "full" : "tv"; viz.setCamMode && viz.setCamMode(s.settings.cam); syncFxBtns(); };
+    $("m-snd").onclick = () => { s.settings.sound = s.settings.sound === false; FC.matchSound && FC.matchSound.enable(s.settings.sound !== false); syncFxBtns(); };
+    wrap.addEventListener("pointerdown", () => { if (FC.matchSound && s.settings.sound !== false) FC.matchSound.enable(true); }, { once: true });
+    if (FC.matchSound) FC.matchSound.enable(s.settings.sound !== false);
+    syncFxBtns();
     $("m-viz").onclick = () => {
       viz.setEnabled(!viz.enabled);
       s.settings.viz = viz.enabled;

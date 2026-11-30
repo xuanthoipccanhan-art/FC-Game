@@ -451,6 +451,7 @@
             if (kp) kp.state = "fall";
           },
         });
+        if (this.replayStep) steps.push(this.replayStep());
         steps.push({
           d: 1.1,
           s: () => {
