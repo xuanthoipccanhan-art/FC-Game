@@ -189,9 +189,9 @@
         return `<div class="start"><div class="start-box">
           <div class="hero"><div class="tiny muted" style="letter-spacing:3px">MÙA GIẢI ${G.START_YEAR}/${String((G.START_YEAR + 1) % 100)} · TỐI ĐA ${G.MAX_SEASONS} MÙA</div>
             <h1>Pitch Boss <em>27</em></h1>
-            <p>312 CLB thật · 16 giải · Lên/xuống hạng · Cúp C1 & Libertadores · Tin đồn chuyển nhượng · Drama trong & ngoài sân cỏ</p></div>
+            <p>${FC.WORLD.clubs.length} CLB thật · ${Object.keys(FC.LEAGUES).length} giải · ${FC.COUNTRY_ORDER.length} quốc gia · 6 cúp châu lục · Sân 2D người que · Chuyển nhượng · Drama trong & ngoài sân cỏ</p></div>
           <div class="grid g2" style="max-width:820px;margin:0 auto">
-            <div class="card col"><h3>⚽ Sự nghiệp mới</h3><p class="muted small" style="margin:0">Chọn CLB ở Anh, Tây Ban Nha, Ý, Đức, Pháp, Bồ Đào Nha, Hà Lan, Ả Rập, Mỹ, Brazil hoặc Argentina.</p>
+            <div class="card col"><h3>⚽ Sự nghiệp mới</h3><p class="muted small" style="margin:0">Chọn CLB ở châu Âu, châu Mỹ, châu Á (có V.League) hoặc châu Phi.</p>
               <button class="btn primary" data-act="startNew">Bắt đầu sự nghiệp mới</button></div>
             <div class="card col"><h3>💾 Tải sự nghiệp</h3>
               ${hasSave ? slots.filter((s) => s.meta).map((s) => `<div class="list-item"><div class="grow"><div class="b">${esc(s.meta.name)}</div><div class="tiny muted">HLV ${esc(s.meta.manager)} · ${s.meta.season} · ${U.fmtDate(s.meta.date, false)}</div></div>
@@ -203,7 +203,9 @@
       }
       const clubs = FC.WORLD.byLeague[st.league].slice().sort((a, b) => b.rep - a.rep);
       const sel = st.club ? FC.WORLD.clubs.find((c) => c.id === st.club) : null;
-      const leagueTabs = FC.COUNTRY_ORDER.map((ct) => Object.entries(FC.LEAGUES).filter(([, L]) => L.country === ct).map(([lid, L]) =>
+      const curCont = FC.continentOf(FC.LEAGUES[st.league].country);
+      const contTabs = Object.entries(FC.CONTINENT_NAMES).map(([k, n]) => `<button class="tab ${curCont === k ? "on" : ""}" data-act="pickCont" data-id="${k}">${n}</button>`).join("");
+      const leagueTabs = FC.COUNTRY_ORDER.filter((ct) => FC.continentOf(ct) === curCont).map((ct) => Object.entries(FC.LEAGUES).filter(([, L]) => L.country === ct).map(([lid, L]) =>
         `<button class="tab ${st.league === lid ? "on" : ""}" data-act="pickLeague" data-id="${lid}">${FC.flag(ct)} ${esc(L.name)}</button>`).join("")).join("");
       const philOpts = Object.entries(FC.PHILOSOPHIES).map(([k, ph]) => `<option value="${k}" ${st.phil === k ? "selected" : ""}>${esc(ph.name)}</option>`).join("");
       return `<div class="start"><div class="start-box">
@@ -215,6 +217,7 @@
           <select id="save-slot">${[1, 2, 3].map((i) => `<option value="${i}" ${i === this.slot ? "selected" : ""}>Khe lưu ${i}${G.saveMeta(i) ? " (ghi đè)" : ""}</option>`).join("")}</select>
           <button class="btn primary" data-act="startGo" ${sel ? "" : "disabled"}>Bắt đầu với ${sel ? esc(sel.name) : "..."} ▶</button>
         </div><div class="tiny muted" style="margin-top:6px">${esc(FC.PHILOSOPHIES[st.phil].desc)}</div></div>
+        <div class="tabs" style="margin-bottom:6px">${contTabs}</div>
         <div class="tabs">${leagueTabs}</div>
         ${FC.LEAGUES[st.league].closed ? `<p class="small muted">${esc(FC.LEAGUES[st.league].closed)}</p>` : ""}
         <div class="club-grid">${clubs.map((c) => `<button class="club-pick ${st.club === c.id ? "on" : ""}" data-act="pickClub" data-id="${c.id}">
@@ -358,6 +361,12 @@
     const sl = document.getElementById("save-slot"); if (sl) App.slot = +sl.value;
   }
   App.on("pickLeague", function (d) { keepStartInputs(); this.st.start.league = d.id; this.render(); });
+  App.on("pickCont", function (d) {
+    keepStartInputs();
+    const lid = Object.keys(FC.LEAGUES).find((l) => FC.continentOf(FC.LEAGUES[l].country) === d.id && FC.LEAGUES[l].tier === 1);
+    if (lid) this.st.start.league = lid;
+    this.render();
+  });
   App.on("pickClub", function (d) { keepStartInputs(); this.st.start.club = d.id; this.render(); });
   document.addEventListener("change", (e) => { if (e.target.id === "mgr-phil") { keepStartInputs(); App.render(); } });
   App.on("startGo", function () {

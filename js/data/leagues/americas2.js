@@ -1,0 +1,80 @@
+/* Châu Mỹ mở rộng: Liga MX (Apertura 2026, Atlante thay Mazatlán), Colombia,
+ * bổ sung MLS đủ 30 CLB và Liga Profesional Argentina đủ 30 CLB. HLV để trống -> game tự tạo. */
+
+FC.addClubs("MEX1", [
+  ["ame", "Club América", "AMÉ", "Ciudad de México", 1916, "Estadio Banorte", 83264, "FFD700 0033A0 0033A0", "s", 76, 25, "4-2-3-1", 4, "",
+   "Luis Ángel Malagón,GK,28,76,MEX;Israel Reyes,CB,25,75,MEX;Ramón Juárez,CB,24,73,MEX;Sebastián Cáceres,CB,25,75,URU;Kevin Álvarez,RB,26,73,MEX;Cristian Borja,LB,32,72,COL;Erick Sánchez,CM,25,75,MEX;Jonathan dos Santos,CM,35,72,MEX;Alejandro Zendejas,RW,27,76,USA;Brian Rodríguez,LW,25,76,URU;Allan Saint-Maximin,LW,28,77,FRA;Henry Martín,ST,32,74,MEX;Rodrigo Aguirre,ST,30,74,URU"],
+  ["mty", "CF Monterrey", "MTY", "Monterrey", 1945, "Estadio BBVA", 53500, "0033A0 FFFFFF FFFFFF", "t", 76, 25, "4-2-3-1", 4, "",
+   "Esteban Andrada,GK,34,75,ARG;Sergio Ramos,CB,39,76,ESP;Stefan Medina,CB,33,72,COL;Gerardo Arteaga,LB,26,73,MEX;Óliver Torres,CM,30,76,ESP;Jorge Rodríguez,CDM,29,72,MEX;Sergio Canales,CAM,34,79,ESP;Lucas Ocampos,RW,31,76,ARG;Anthony Martial,ST,29,76,FRA;Germán Berterame,ST,26,76,MEX"],
+  ["tig", "Tigres UANL", "TIG", "San Nicolás de los Garza", 1960, "Estadio Universitario", 41886, "FFD700 0033A0 0033A0", "s", 75, 20, "4-2-3-1", 4, "",
+   "Nahuel Guzmán,GK,39,72,ARG;Jesús Angulo,CB,27,73,MEX;Javier Aquino,RB,35,70,MEX;Fernando Gorriarán,CM,30,76,URU;Juan Brunetta,CAM,28,78,ARG;Diego Lainez,RW,25,73,MEX;Ángel Correa,ST,30,78,ARG;Nicolás Ibáñez,ST,30,74,ARG;André-Pierre Gignac,ST,39,70,FRA"],
+  ["cru2", "Cruz Azul", "CAZ", "Ciudad de México", 1927, "Estadio Banorte", 83264, "0033A0 FFFFFF E30613", "s", 75, 18, "4-2-3-1", 4, "",
+   "Kevin Mier,GK,25,76,COL;Willer Ditta,CB,28,74,COL;Gonzalo Piovi,CB,31,73,ARG;Jorge Sánchez,RB,27,73,MEX;Erik Lira,CDM,25,75,MEX;Carlos Rotondi,RW,28,74,ARG;José Paradela,CAM,26,75,ARG;Ángel Sepúlveda,ST,34,72,MEX;Gabriel Fernández,ST,31,73,URU"],
+  ["tol", "Deportivo Toluca", "TOL", "Toluca", 1917, "Estadio Nemesio Díez", 30000, "E30613 FFFFFF FFFFFF", "s", 74, 15, "4-2-3-1", 3, "",
+   "Hugo González,GK,34,72,MEX;Jesús Gallardo,LB,31,73,MEX;Federico Pereira,CB,36,71,URU;Marcel Ruiz,CM,25,75,MEX;Franco Romero,CM,30,72,ARG;Alexis Vega,LW,27,77,MEX;Helinho,RW,25,75,BRA;Paulinho,ST,25,78,POR"],
+  ["chi", "CD Guadalajara", "GDL", "Zapopan", 1906, "Estadio Akron", 48071, "E30613 FFFFFF 0033A0", "t", 73, 15, "4-2-3-1", 5, "",
+   "Raúl Rangel,GK,25,74,MEX;Luis Olivas,CB,25,71,MEX;Bryan González,LB,22,72,MEX;Érick Gutiérrez,CM,30,73,MEX;Luis Romo,CM,30,73,MEX;Roberto Alvarado,RW,27,75,MEX;Efraín Álvarez,CAM,23,72,USA;Armando González,ST,22,74,MEX,80"],
+  ["pac", "CF Pachuca", "PAC", "Pachuca", 1901, "Estadio Hidalgo", 27512, "0033A0 FFFFFF FFFFFF", "t", 71, 12, "4-2-3-1", 5, "",
+   "Carlos Moreno,GK,27,72,MEX;Gustavo Cabral,CB,40,68,ARG;Elías Montiel,CM,20,72,MEX,82;Kenedy,LW,29,73,BRA;Salomón Rondón,ST,35,73,VEN"],
+  ["pum", "Pumas UNAM", "PUM", "Ciudad de México", 1954, "Estadio Olímpico Universitario", 58445, "FFFFFF 002D72 FFD700", "s", 70, 10, "4-2-3-1", 4, "",
+   "Keylor Navas,GK,38,75,CRC;Nathan Silva,CB,28,72,BRA;Pedro Vite,CM,23,73,ECU;Ignacio Pussetto,RW,29,71,ARG;Guillermo Martínez,ST,30,72,MEX"],
+  ["leo", "Club León", "LEÓ", "León", 1944, "Estadio León", 31297, "008D36 FFFFFF FFFFFF", "s", 69, 8, "4-2-3-1", 4, "", "James Rodríguez,CAM,34,76,COL"],
+  ["atl2", "Atlas FC", "ATS", "Guadalajara", 1916, "Estadio Jalisco", 55020, "E30613 000000 000000", "t", 66, 6, "4-3-3", 4, "", ""],
+  ["san3", "Santos Laguna", "SAN", "Torreón", 1983, "Estadio Corona", 29237, "008D36 FFFFFF FFFFFF", "t", 65, 5, "4-2-3-1", 4, "", ""],
+  ["tij", "Club Tijuana", "TIJ", "Tijuana", 2007, "Estadio Caliente", 27333, "E30613 000000 FFFFFF", "t", 65, 6, "4-3-3", 3, "", ""],
+  ["nec2", "Club Necaxa", "NEC", "Aguascalientes", 1923, "Estadio Victoria", 23851, "E30613 FFFFFF FFFFFF", "t", 64, 5, "4-3-3", 3, "", ""],
+  ["asl", "Atlético San Luis", "ASL", "San Luis Potosí", 2013, "Estadio Alfonso Lastras", 25709, "E30613 0033A0 FFFFFF", "t", 63, 5, "4-2-3-1", 2, "", ""],
+  ["jua", "FC Juárez", "JUÁ", "Ciudad Juárez", 2015, "Estadio Olímpico Benito Juárez", 19703, "FFFFFF 008D36 E30613", "s", 63, 5, "4-2-3-1", 2, "", ""],
+  ["pue", "Club Puebla", "PUE", "Puebla", 1944, "Estadio Cuauhtémoc", 51726, "FFFFFF 0033A0 0033A0", "s", 62, 4, "4-3-3", 3, "", ""],
+  ["que", "Querétaro FC", "QUE", "Querétaro", 1950, "Estadio Corregidora", 33162, "0033A0 000000 FFFFFF", "t", 61, 4, "4-3-3", 2, "", ""],
+  ["atla", "Atlante FC", "ATL", "Ciudad de México", 1916, "Estadio Banorte", 83264, "0033A0 E30613 FFFFFF", "t", 62, 6, "4-3-3", 2, "", ""],
+]);
+
+FC.addClubs("COL1", [
+  ["nac2", "Atlético Nacional", "NAC", "Medellín", 1947, "Estadio Atanasio Girardot", 40943, "008D36 FFFFFF FFFFFF", "t", 68, 6, "4-2-3-1", 4, "", "David Ospina,GK,37,72,COL;Edwin Cardona,CAM,33,72,COL;Alfredo Morelos,ST,29,72,COL"],
+  ["mil2", "Millonarios FC", "MIL", "Bogotá", 1946, "Estadio El Campín", 39512, "0033A0 FFFFFF FFFFFF", "s", 66, 5, "4-2-3-1", 4, "", "Falcao García,ST,39,66,COL"],
+  ["amc", "América de Cali", "AMC", "Cali", 1927, "Estadio Pascual Guerrero", 33130, "E30613 FFFFFF FFFFFF", "s", 64, 4, "4-2-3-1", 3, "", ""],
+  ["jun", "Junior FC", "JUN", "Barranquilla", 1924, "Estadio Metropolitano", 46692, "E30613 FFFFFF 0033A0", "t", 64, 4, "4-2-3-1", 3, "", ""],
+  ["dca", "Deportivo Cali", "CAL", "Palmira", 1912, "Estadio Deportivo Cali", 52000, "008D36 FFFFFF FFFFFF", "s", 61, 3, "4-3-3", 4, "", ""],
+  ["isf", "Independiente Santa Fe", "ISF", "Bogotá", 1941, "Estadio El Campín", 39512, "E30613 FFFFFF FFFFFF", "s", 62, 3, "4-2-3-1", 3, "", ""],
+  ["dim", "Independiente Medellín", "DIM", "Medellín", 1913, "Estadio Atanasio Girardot", 40943, "E30613 0033A0 FFFFFF", "s", 62, 3, "4-2-3-1", 3, "", ""],
+  ["onc", "Once Caldas", "ONC", "Manizales", 1961, "Estadio Palogrande", 31611, "FFFFFF 000000 000000", "s", 60, 2, "4-3-3", 3, "", ""],
+  ["tolm", "Deportes Tolima", "TOL", "Ibagué", 1954, "Estadio Manuel Murillo Toro", 28100, "800020 FFD700 FFFFFF", "s", 61, 3, "4-2-3-1", 3, "", ""],
+  ["buc", "Atlético Bucaramanga", "BUC", "Bucaramanga", 1949, "Estadio Alfonso López", 25000, "FFD700 008D36 FFFFFF", "s", 60, 2, "4-3-3", 2, "", ""],
+  ["per", "Deportivo Pereira", "PER", "Pereira", 1944, "Estadio Hernán Ramírez Villegas", 30297, "FFD700 E30613 E30613", "t", 57, 2, "4-3-3", 2, "", ""],
+  ["fce", "Fortaleza CEIF", "FOR", "Bogotá", 2010, "Estadio Metropolitano de Techo", 10000, "F37321 000000 FFFFFF", "s", 56, 2, "4-3-3", 2, "", ""],
+  ["agu", "Águilas Doradas", "ÁGU", "Rionegro", 2008, "Estadio Alberto Grisales", 14000, "FFD700 000000 000000", "s", 56, 2, "4-3-3", 2, "", ""],
+  ["ali", "Alianza FC", "ALI", "Valledupar", 1991, "Estadio Armando Maestre Pavajeau", 11000, "008D36 FFFFFF FFFFFF", "s", 55, 2, "4-4-2", 1, "", ""],
+  ["boy", "Boyacá Chicó", "BOY", "Tunja", 2002, "Estadio La Independencia", 20630, "FFFFFF 0033A0 0033A0", "s", 54, 1, "4-4-2", 1, "", ""],
+  ["lla", "Llaneros FC", "LLA", "Villavicencio", 2012, "Estadio Bello Horizonte", 15000, "E30613 FFFFFF 008D36", "s", 54, 1, "4-4-2", 1, "", ""],
+  ["ibo", "Internacional de Bogotá", "INT", "Bogotá", 1982, "Estadio Metropolitano de Techo", 10000, "0033A0 FFFFFF E30613", "s", 55, 2, "4-3-3", 1, "", ""],
+  ["cuc", "Cúcuta Deportivo", "CÚC", "Cúcuta", 1949, "Estadio General Santander", 42901, "E30613 000000 FFFFFF", "t", 54, 1, "4-4-2", 1, "", ""],
+]);
+
+// MLS: 10 CLB còn lại để đủ 30 đội như thực tế
+FC.addClubs("USA1", [
+  ["stl", "St. Louis City SC", "STL", "St. Louis", 2019, "Energizer Park", 22500, "C8102E 001F5B FFFFFF", "s", 66, 8, "4-2-3-1", 2, "", ""],
+  ["skc", "Sporting Kansas City", "SKC", "Kansas City", 1995, "Children's Mercy Park", 18467, "93B1D7 002F65 FFFFFF", "s", 66, 7, "4-3-3", 3, "", ""],
+  ["hou", "Houston Dynamo", "HOU", "Houston", 2005, "Shell Energy Stadium", 22039, "FF6B00 101820 FFFFFF", "s", 66, 7, "4-2-3-1", 2, "", ""],
+  ["dal", "FC Dallas", "DAL", "Frisco", 1995, "Toyota Stadium", 20500, "E81F3E 2A4076 FFFFFF", "t", 66, 7, "4-2-3-1", 4, "", ""],
+  ["col2", "Colorado Rapids", "COL", "Commerce City", 1995, "Dick's Sporting Goods Park", 18061, "862633 8BB8E8 FFFFFF", "s", 65, 6, "4-2-3-1", 2, "", ""],
+  ["sje2", "San Jose Earthquakes", "SJ", "San Jose", 1994, "PayPal Park", 18000, "0067B1 000000 FFFFFF", "s", 65, 6, "4-3-3", 2, "", ""],
+  ["chf", "Chicago Fire FC", "CHI", "Chicago", 1997, "Soldier Field", 61500, "C8102E 141F2F FFFFFF", "s", 66, 8, "4-2-3-1", 3, "", ""],
+  ["ner", "New England Revolution", "NE", "Foxborough", 1995, "Gillette Stadium", 65878, "0A2240 CE0E2D FFFFFF", "s", 65, 6, "4-2-3-1", 3, "", ""],
+  ["mtl", "CF Montréal", "MTL", "Montréal", 1992, "Stade Saputo", 19619, "000000 0033A0 FFFFFF", "s", 64, 5, "4-3-3", 3, "", ""],
+  ["dcu", "D.C. United", "DC", "Washington, D.C.", 1995, "Audi Field", 20000, "000000 EF3E42 FFFFFF", "s", 65, 7, "4-2-3-1", 2, "", ""],
+]);
+
+// Liga Profesional Argentina: 10 CLB còn lại để đủ 30 đội
+FC.addClubs("ARG1", [
+  ["tig2", "Club Atlético Tigre", "TIG", "Victoria", 1902, "Estadio José Dellagiovanna", 26282, "0033A0 E30613 FFFFFF", "t", 61, 2, "4-3-3", 3, "", ""],
+  ["sar2", "Sarmiento de Junín", "SAR", "Junín", 1911, "Estadio Eva Perón", 22000, "008D36 FFFFFF FFFFFF", "s", 58, 1, "4-4-2", 2, "", ""],
+  ["ins", "Instituto de Córdoba", "INS", "Córdoba", 1918, "Estadio Monumental Alta Córdoba", 26535, "E30613 FFFFFF FFFFFF", "t", 59, 1, "4-4-2", 3, "", ""],
+  ["ira2", "Independiente Rivadavia", "IRV", "Mendoza", 1913, "Estadio Bautista Gargantini", 24000, "0033A0 FFFFFF FFFFFF", "s", 59, 2, "4-4-2", 2, "", ""],
+  ["atu", "Atlético Tucumán", "ATU", "San Miguel de Tucumán", 1902, "Estadio Monumental José Fierro", 35200, "6CABDD FFFFFF FFFFFF", "t", 60, 2, "4-4-2", 2, "", ""],
+  ["ccs", "Central Córdoba (SdE)", "CCO", "Santiago del Estero", 1919, "Estadio Único Madre de Ciudades", 30000, "000000 FFFFFF FFFFFF", "t", 58, 1, "4-4-2", 1, "", ""],
+  ["bar3", "Barracas Central", "BAR", "Buenos Aires", 1904, "Estadio Claudio Tapia", 4400, "E30613 FFFFFF FFFFFF", "t", 57, 1, "4-4-2", 1, "", ""],
+  ["rie2", "Deportivo Riestra", "RIE", "Buenos Aires", 1931, "Estadio Guillermo Laza", 3000, "000000 FFFFFF FFFFFF", "s", 56, 1, "4-4-2", 1, "", ""],
+  ["ald", "Aldosivi", "ALD", "Mar del Plata", 1913, "Estadio José María Minella", 35354, "008D36 FFD700 FFFFFF", "t", 57, 1, "4-4-2", 2, "", ""],
+  ["gim2", "Gimnasia y Esgrima (Mendoza)", "GYM", "Mendoza", 1908, "Estadio Víctor Legrotaglie", 11500, "000000 FFFFFF FFFFFF", "t", 56, 1, "4-4-2", 1, "", ""],
+]);

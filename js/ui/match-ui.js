@@ -385,7 +385,7 @@
         <div>${x.met ? '<span class="tag green">Đạt mục tiêu</span>' : '<span class="tag red">Không đạt mục tiêu</span>'} <span class="small muted">(${esc(x.targetText)})</span>
         ${x.move === "up" ? ' <span class="tag gold">⬆️ LÊN HẠNG!</span>' : x.move === "down" ? ' <span class="tag red">⬇️ XUỐNG HẠNG</span>' : ""}</div></div>
       <div class="grid g3" style="margin-top:16px">
-        <div class="card" style="box-shadow:none"><h3>🏆 Nhà vô địch</h3><div class="col small"><div>${esc(L.name)}: ${c(x.champion)}</div><div>Cúp quốc gia: ${c(x.cupWinner)}</div><div>Cúp C1: ${c(x.uclWinner)}</div><div>Libertadores: ${c(x.libWinner)}</div></div></div>
+        <div class="card" style="box-shadow:none"><h3>🏆 Nhà vô địch</h3><div class="col small"><div>${esc(L.name)}: ${c(x.champion)}</div><div>Cúp quốc gia: ${c(x.cupWinner)}</div>${(x.contWinners || [["Cúp C1 châu Âu", x.uclWinner], ["Copa Libertadores", x.libWinner]]).map(([n, w]) => `<div>${esc(n)}: ${c(w)}</div>`).join("")}</div></div>
         <div class="card" style="box-shadow:none"><h3>🎖️ Giải thưởng</h3><div class="col small">
           <div>🥇 Quả bóng vàng: ${x.ballon ? `<b>${esc(x.ballon.name)}</b> (${esc(s.clubs[x.ballon.club].short)})` : "—"}</div>
           <div>🌟 Golden Boy: ${x.golden ? `<b>${esc(x.golden.name)}</b>` : "—"}</div>

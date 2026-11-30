@@ -22,9 +22,11 @@
 
   function zoneOf(lid, i, n) {
     const L = FC.LEAGUES[lid];
-    const cont = FC.CONTINENTAL.ucl.slots[lid] || FC.CONTINENTAL.lib.slots[lid] || 0;
+    const cont = (FC.contOf(lid) || { n: 0 }).n;
+    const c2 = FC.contSecond(lid);
     if (L.tier === 1) {
       if (i < cont) return "zone-ucl";
+      if (c2 && i >= c2.from && i < c2.from + c2.n) return "zone-eur";
       if (L.relegate && i >= n - L.relegate) return "zone-rel";
       if (L.barrage && i === n - L.relegate - 1) return "zone-eur";
     } else {
@@ -35,9 +37,10 @@
   }
   function legend(lid) {
     const L = FC.LEAGUES[lid];
-    const cont = FC.CONTINENTAL.ucl.slots[lid] ? "Cúp C1" : FC.CONTINENTAL.lib.slots[lid] ? "Copa Libertadores" : null;
+    const co = FC.contOf(lid), c2 = FC.contSecond(lid);
+    const cont = co ? co.name : null;
     if (L.tier === 2) return `<span style="color:var(--accent2)">▌</span> Lên hạng trực tiếp &nbsp; ${L.playoff ? '<span style="color:var(--orange)">▌</span> Play-off lên hạng' : ""}`;
-    return `${cont ? `<span style="color:var(--accent2)">▌</span> Dự ${cont} &nbsp; ` : ""}${L.relegate ? `<span style="color:var(--red)">▌</span> Xuống hạng &nbsp; ` : ""}${L.barrage ? '<span style="color:var(--orange)">▌</span> Play-off trụ hạng' : ""}${L.closed ? esc(L.closed) : ""}`;
+    return `${cont ? `<span style="color:var(--accent2)">▌</span> Dự ${cont} &nbsp; ` : ""}${c2 ? `<span style="color:var(--orange)">▌</span> Dự ${c2.name} &nbsp; ` : ""}${L.relegate ? `<span style="color:var(--red)">▌</span> Xuống hạng &nbsp; ` : ""}${L.barrage ? '<span style="color:var(--orange)">▌</span> Play-off trụ hạng' : ""}${L.closed ? esc(L.closed) : ""}`;
   }
 
   function leagueTableHtml(lid, compact) {
@@ -386,6 +389,8 @@
       body = `<div class="card"><div class="row" style="margin-bottom:10px"><select data-change="tblCup">${Object.keys(s.cups).map((c) => `<option value="${c}" ${c === st.cup ? "selected" : ""}>${FC.flag(c)} ${esc(CP.cupName(c))}</option>`).join("")}</select></div>
         ${bracket(evs)}${cup && cup.winner ? `<div class="center" style="margin-top:12px">🏆 Nhà vô địch: ${h.club(cup.winner, 28)}</div>` : ""}
         <p class="tiny muted">Các đội hạng 1 & hạng 2 tham dự; đội uy tín cao được miễn vòng đầu. Bán kết & chung kết đá sân trung lập. Hoà sau 90' sẽ đá hiệp phụ và luân lưu.</p></div>`;
+    } else if (!s.cont[tab]) {
+      body = `<div class="empty">Giải đấu này không diễn ra mùa này.</div>`;
     } else {
       const C = s.cont[tab];
       const groups = Object.keys(C.groups);
@@ -396,7 +401,7 @@
       }).join("")}</div>
       <div class="card" style="margin-top:14px"><h3>Vòng loại trực tiếp</h3>${bracket(ko)}${C.winner ? `<div class="center" style="margin-top:12px">🏆 Nhà vô địch: ${h.club(C.winner, 28)}</div>` : ""}</div>`;
     }
-    return `<h2 class="title">Bảng xếp hạng</h2>${tabs("tables", [["league", "Giải VĐQG"], ["cup", "Cúp quốc gia"], ["ucl", "Cúp C1 châu Âu"], ["lib", "Copa Libertadores"]])}${body}`;
+    return `<h2 class="title">Bảng xếp hạng</h2>${tabs("tables", [["league", "Giải VĐQG"], ["cup", "Cúp quốc gia"], ...Object.keys(s.cont).map((k) => [k, FC.CONTINENTAL[k].short === "C1" || FC.CONTINENTAL[k].short === "C2" ? FC.CONTINENTAL[k].name : FC.CONTINENTAL[k].short])])}${body}`;
   };
   App.on("tblLeague", function (d, el) { App.st.tbl.league = el.value; this.render(); });
   App.on("tblCup", function (d, el) { App.st.tbl.cup = el.value; this.render(); });

@@ -1,7 +1,7 @@
 # ⚽ Pitch Boss 27 — Game quản lý bóng đá
 
 Game quản lý bóng đá chạy ngay trên trình duyệt (HTML/CSS/JavaScript thuần, không cần cài đặt hay build),
-lấy cảm hứng từ thể loại EA FC Career Mode và Football Manager. Bạn làm HLV một trong **312 CLB thật thuộc 16 giải**
+lấy cảm hứng từ thể loại EA FC Career Mode và Football Manager. Bạn làm HLV một trong **705 CLB thật thuộc 41 giải ở 36 quốc gia trên 4 châu lục**
 của 11 quốc gia, dẫn dắt tối đa **10 mùa giải** (2026/27 → 2035/36).
 
 ## Cách chơi
@@ -28,7 +28,16 @@ hoặc tới sự kiện cần bạn quyết định.
 | 🇵🇹 🇳🇱 🇸🇦 🇺🇸 🇧🇷 🇦🇷 | Liga Portugal, Eredivisie, Saudi Pro League, MLS, Brasileirão, Liga Profesional | — | Giải đóng trong game (MLS không xuống hạng giống thực tế) |
 
 - **Cúp quốc gia** cho mọi nước (Cúp FA, Cúp Nhà vua, Coppa Italia, DFB-Pokal, Coupe de France, Taça, KNVB Beker, King's Cup, US Open Cup, Copa do Brasil, Copa Argentina).
-- **Cúp C1 châu Âu** 32 đội (8 bảng → vòng 1/8 → chung kết) và **Copa Libertadores** 16 đội; suất dự lấy theo thứ hạng mùa trước.
+| 🇹🇷 🇧🇪 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🇬🇷 🇦🇹 🇨🇭 🇩🇰 🇨🇿 🇵🇱 🇭🇷 🇳🇴 🇸🇪 | Süper Lig, Jupiler Pro League, Scottish Premiership, Super League Hy Lạp, Bundesliga Áo, Super League Thụy Sĩ, Superliga Đan Mạch, Chance Liga, Ekstraklasa, HNL, Eliteserien, Allsvenskan | — | Giải đóng trong game |
+| 🇲🇽 🇨🇴 | Liga MX (Atlante thay Mazatlán), Liga BetPlay | — | Liga MX không xuống hạng (giống thực tế) |
+| 🇯🇵 🇰🇷 🇨🇳 🇦🇺 🇶🇦 🇦🇪 🇹🇭 🇻🇳 | J1 League, K League 1, Chinese Super League, A-League, Qatar Stars League, UAE Pro League, Thai League 1, **LPBank V.League 1** | — | Giải đóng trong game |
+| 🇪🇬 🇲🇦 🇿🇦 | Egyptian Premier League, Botola Pro, Betway Premiership | — | Giải đóng trong game |
+
+- MLS và Liga Profesional Argentina có đủ **30 CLB**, mỗi đội đá 34 vòng.
+- **6 cúp châu lục**, suất dự lấy theo thứ hạng mùa trước:
+  - **Cúp C1 châu Âu** 32 đội (8 bảng → vòng 1/8 → chung kết) và **Cúp C2 châu Âu** 32 đội (các đội xếp ngay sau nhóm dự C1).
+  - **Copa Libertadores** (Brazil, Argentina, Colombia), **CONCACAF Champions Cup** (Mexico, MLS).
+  - **AFC Champions League Elite** (Saudi, Nhật, Hàn, Qatar, UAE, Trung Quốc, Úc, Thái Lan, Việt Nam) và **CAF Champions League** (Ai Cập, Ma-rốc, Nam Phi).
 - Lịch thi đấu có các đợt FIFA Days (cầu thủ lên tuyển, mệt mỏi, có thể chấn thương), vòng đấu giữa tuần, ngày cuối kỳ chuyển nhượng.
 
 ## Tính năng
@@ -100,6 +109,14 @@ Muốn dùng logo thật trên máy của bạn: lưu file logo (PNG trong suố
   Tonali, Mateus Fernandes & Savinho → Tottenham, Bruno Guimarães → Arsenal, Diomandé → Real Madrid, Watkins → Al-Hilal…).
 - **Ước lượng theo hiểu biết của tác giả (có thể chưa chính xác):** đội hình chi tiết các CLB (dựa trên mùa 2025/26), danh sách CLB hạng 2,
   một số HLV ở các giải ngoài Anh, chỉ số OVR/tiềm năng. Đội hình các CLB nhỏ được game bổ sung cầu thủ (ⓖ) để đủ người.
+- **Danh sách đội 2026/27 của các giải mới** đã đối chiếu nguồn tin: Süper Lig (Erzurumspor, Amedspor, Çorum lên), Bỉ (18 đội: Beveren, Lommel, Kortrijk lên),
+  Scotland (St Johnstone lên, Livingston xuống), Áo (Lustenau lên, Blau-Weiß Linz xuống), Thụy Sĩ (Vaduz lên, Winterthur xuống), Đan Mạch (Lyngby, Horsens lên),
+  Ba Lan (Wisła Kraków, Śląsk, Wieczysta lên), Liga MX (Atlante thay Mazatlán), J1 (Mito, Nagasaki, Chiba lên), K League 1 2026, CSL 2026 (Liaoning, Chongqing lên),
+  Na Uy & Thụy Điển mùa 2026, V.League 1 2026/27 (Bắc Ninh, Trường Tươi Đồng Nai lên; PVF-CAND, Becamex TP.HCM xuống).
+  Các giải cũ cũng được sửa: Hà Lan (ADO Den Haag, Cambuur, Willem II lên), Bồ Đào Nha (Marítimo, Académico de Viseu lên), Saudi (Abha, Al-Faisaly, Al-Diriyah lên).
+- **Chưa xác minh được hoàn toàn:** đội thứ 14 của Hy Lạp và đội lên hạng của Croatia (các giải này đang thiếu 1 đội), các đội lên/xuống hạng của Séc,
+  Colombia, Thái Lan, Ai Cập, Ma-rốc, Nam Phi (dùng danh sách gần nhất mà tác giả biết). HLV của các giải mới để game tự tạo.
+- Cầu thủ của các giải mới và phần bổ sung (`squads-extra.js`) dựa trên đội hình tới giữa năm 2026; chuyển nhượng hè 2026 của các CLB nhỏ chưa được đối chiếu từng người.
 - Mọi dữ liệu nằm trong `js/data/leagues/*.js` ở dạng dễ sửa. Mỗi cầu thủ: `Tên,Vị trí,tuổi năm 2025,OVR,Mã quốc tịch[,tiềm năng]`.
 
 ## Cấu trúc mã nguồn
@@ -108,14 +125,14 @@ Muốn dùng logo thật trên máy của bạn: lưu file logo (PNG trong suố
 index.html                Trang chính
 css/style.css             Giao diện (sáng/tối, responsive)
 js/data/world.js          Cấu hình giải đấu, lên/xuống hạng, suất châu lục, triết lý
-js/data/leagues/*.js      CLB, HLV, cầu thủ theo từng nước
+js/data/leagues/*.js      CLB, HLV, cầu thủ theo từng nước (europe2, americas2, asia-africa, squads-extra = phần mở rộng)
 js/core/match.js          Engine mô phỏng trận đấu theo phút
 js/core/competitions.js   Lịch đa giải, bảng xếp hạng, cúp, play-off
 js/core/transfers.js      Định giá, đàm phán, cho mượn, AI chuyển nhượng
 js/core/events.js         Tin đồn, drama, họp báo, thay HLV, đội tuyển, giải thưởng, nhân sự
 js/core/game.js           Tiến trình sự nghiệp, tài chính, ban lãnh đạo, mùa giải
 js/core/store.js          Lưu trữ IndexedDB
-js/ui/                    Các màn hình giao diện
+js/ui/                    Các màn hình giao diện (stickmatch.js = sân 2D người que)
 logos/                    (Tuỳ chọn) logo thật do bạn tự thêm
 ```
 

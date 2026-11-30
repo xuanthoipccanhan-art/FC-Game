@@ -19,9 +19,9 @@ FC.addClubs("POR1", [
   ["scl", "Santa Clara", "SCL", "Ponta Delgada", 1927, "Estádio de São Miguel", 12500, "E30613 FFFFFF FFFFFF", "s", 61, 2, "3-4-3", 2, "Vasco Matos|POR|45|park|60", ""],
   ["nac", "CD Nacional", "NAC", "Funchal", 1910, "Estádio da Madeira", 5132, "000000 FFFFFF FFFFFF", "t", 58, 2, "4-4-2", 2, "Tiago Margarido|POR|36|pragmatic|58", ""],
   ["ead", "Estrela da Amadora", "EAD", "Amadora", 1932, "Estádio José Gomes", 9288, "E30613 008D36 FFFFFF", "t", 58, 2, "4-4-2", 2, "João Nuno|POR|45|pragmatic|58", ""],
-  ["avs", "AVS Futebol SAD", "AVS", "Vila das Aves", 2023, "Estádio do CD Aves", 8560, "E30613 FFFFFF FFFFFF", "s", 56, 1, "4-4-2", 1, "José Mota|POR|60|park|56", ""],
+  ["mar3", "CS Marítimo", "MAR", "Funchal", 1910, "Estádio do Marítimo", 10600, "008D36 E30613 FFFFFF", "s", 60, 3, "4-3-3", 3, "", ""],
   ["alv", "FC Alverca", "ALV", "Alverca", 1939, "Complexo Desportivo do FC Alverca", 7705, "E30613 0033A0 FFFFFF", "s", 57, 4, "4-3-3", 2, "Custódio Castro|POR|42|pragmatic|58", ""],
-  ["ton", "CD Tondela", "TON", "Tondela", 1933, "Estádio João Cardoso", 5000, "008D36 FFD700 FFD700", "t", 56, 1, "4-4-2", 2, "Ivo Vieira|POR|49|pragmatic|56", ""],
+  ["acv", "Académico de Viseu", "ACV", "Viseu", 1914, "Estádio do Fontelo", 6912, "000000 FFFFFF FFFFFF", "s", 56, 1, "4-4-2", 2, "", ""],
 ]);
 
 FC.addClubs("NED1", [
@@ -42,11 +42,11 @@ FC.addClubs("NED1", [
   ["gro", "FC Groningen", "GRO", "Groningen", 1971, "Euroborg", 22525, "008D36 FFFFFF FFFFFF", "s", 63, 3, "4-3-3", 3, "Dick Lukkien|NED|54|pragmatic|62", ""],
   ["for", "Fortuna Sittard", "FOR", "Sittard", 1968, "Fortuna Sittard Stadion", 12500, "FFD700 008D36 008D36", "s", 60, 2, "4-3-3", 2, "Danny Buijs|NED|43|pragmatic|60", ""],
   ["pec", "PEC Zwolle", "PEC", "Zwolle", 1910, "MAC³PARK Stadion", 14000, "0055A5 FFFFFF FFFFFF", "s", 60, 2, "4-3-3", 2, "Henry van der Vegt|NED|45|pragmatic|58", ""],
-  ["her", "Heracles Almelo", "HER", "Almelo", 1903, "Asito Stadion", 12080, "000000 FFFFFF FFFFFF", "t", 60, 2, "4-3-3", 2, "John Lammers|NED|38|pragmatic|58", ""],
+  ["ado", "ADO Den Haag", "ADO", "Den Haag", 1905, "Bingoal Stadion", 15000, "FFD700 008D36 008D36", "s", 61, 3, "4-3-3", 3, "", ""],
   ["exc", "Excelsior", "EXC", "Rotterdam", 1902, "Van Donge & De Roo Stadion", 4500, "E30613 000000 FFFFFF", "t", 57, 1, "4-3-3", 2, "Ruben den Uil|NED|44|pragmatic|56", ""],
   ["tel", "Telstar", "TEL", "Velsen", 1963, "BUKO Stadion", 3625, "FFFFFF 0055A5 0055A5", "s", 56, 1, "4-3-3", 2, "Anthony Correia|NED|43|pragmatic|56", ""],
-  ["nacb", "NAC Breda", "NAC", "Breda", 1912, "Rat Verlegh Stadion", 19000, "FFD700 000000 000000", "s", 61, 2, "4-3-3", 3, "Carl Hoefkens|BEL|47|pragmatic|60", ""],
-  ["vol", "FC Volendam", "VOL", "Volendam", 1977, "Kras Stadion", 7384, "F37321 FFFFFF FFFFFF", "s", 57, 1, "4-3-3", 2, "Rick Kruys|NED|40|pragmatic|56", ""],
+  ["cam2", "SC Cambuur", "CAM", "Leeuwarden", 1964, "Kooi Stadion", 10500, "FFD700 0055A5 0055A5", "s", 58, 2, "4-3-3", 2, "", ""],
+  ["wil", "Willem II", "WII", "Tilburg", 1896, "Koning Willem II Stadion", 14500, "E30613 FFFFFF 0033A0", "t", 59, 2, "4-3-3", 3, "", ""],
 ]);
 
 FC.addClubs("KSA1", [
@@ -69,9 +69,9 @@ FC.addClubs("KSA1", [
   ["fay", "Al-Fayha", "FAY", "Al-Majma'ah", 1953, "Al-Majma'ah Sports City", 7000, "F37321 0055A5 FFFFFF", "s", 61, 4, "4-2-3-1", 1, "Pedro Emanuel|POR|50|pragmatic|60", ""],
   ["kho", "Al-Kholood", "KHO", "Al-Rass", 1970, "Al-Hazem Club Stadium", 8000, "E30613 FFD700 FFFFFF", "s", 59, 4, "4-2-3-1", 1, "Desmond Mulgrew|NIR|42|pragmatic|56", ""],
   ["haz", "Al-Hazem", "HAZ", "Al-Rass", 1957, "Al-Hazem Club Stadium", 8000, "FFD700 0055A5 FFFFFF", "s", 58, 3, "4-2-3-1", 1, "Jalal Kadri|MAR|53|pragmatic|56", ""],
-  ["okh", "Al-Okhdood", "OKH", "Najran", 1976, "Prince Hathloul Stadium", 12000, "008D36 FFFFFF FFFFFF", "s", 58, 3, "4-2-3-1", 1, "Paulo Sérgio|POR|57|pragmatic|56", ""],
-  ["dam", "Damac", "DAM", "Khamis Mushait", 1972, "Prince Sultan bin Abdul Aziz Stadium", 20000, "E30613 FFD700 FFFFFF", "s", 60, 3, "4-2-3-1", 1, "Armando Evangelista|POR|51|pragmatic|58", ""],
-  ["naj", "Al-Najma", "NAJ", "Unaizah", 1961, "King Abdullah Sport City Stadium", 25000, "0055A5 FFFFFF FFFFFF", "s", 56, 3, "4-2-3-1", 1, "Nestor El Maestro|SRB|42|pragmatic|56", ""],
+  ["abh", "Abha Club", "ABH", "Abha", 1966, "Prince Sultan bin Abdul Aziz Stadium", 20000, "008D36 FFD700 FFFFFF", "s", 57, 4, "4-2-3-1", 1, "", ""],
+  ["fai", "Al-Faisaly", "FAI", "Harmah", 1954, "Al Majma'ah Sports City Stadium", 7000, "870A28 FFFFFF FFFFFF", "s", 57, 4, "4-2-3-1", 1, "", ""],
+  ["dir", "Al-Diriyah", "DIR", "Riyadh", 1976, "Prince Turki bin Abdulaziz Stadium", 15000, "0055A5 FFD700 FFFFFF", "s", 56, 4, "4-2-3-1", 1, "", ""],
   ["neo", "NEOM SC", "NEO", "NEOM", 1987, "King Khalid Sport City Stadium", 12000, "1D3C6E FFD700 FFFFFF", "s", 62, 30, "4-3-3", 1, "Christophe Galtier|FRA|59|pragmatic|72", "Alexandre Lacazette,ST,34,74,FRA"],
 ]);
 
