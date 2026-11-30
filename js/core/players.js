@@ -169,11 +169,12 @@
   // Sức mạnh hiệu quả của cầu thủ ở một ô vị trí
   function effective(p, slotPos, fitnessOverride) {
     const fit = fitnessOverride != null ? fitnessOverride : p.fitness;
-    const fam = familiarity(p.pos, slotPos);
+    const fam = FC.career ? FC.career.familiarityFor(p, slotPos) : familiarity(p.pos, slotPos);
     const fitF = 0.72 + 0.28 * U.clamp(fit, 0, 100) / 100;
+    const sharpF = 0.955 + 0.065 * (p.sharp == null ? 65 : p.sharp) / 100;
     const morF = 0.97 + 0.06 * (p.morale / 100);
     const formF = 0.97 + (U.clamp(p.form, 5, 9) - 6.5) * 0.02;
-    return p.ovr * fam * fitF * morF * formF;
+    return p.ovr * fam * fitF * morF * formF * sharpF;
   }
 
   // Tự chọn đội hình tốt nhất cho một sơ đồ (phân bổ tham lam toàn cục theo giá trị hiệu quả)
@@ -210,7 +211,7 @@
 
   FC.players = {
     PERSONALITIES, personality,
-    POS, POS_VI, GROUP, POS_ORDER, FORMATIONS, LINE_W, ATTR_NAMES, GK_ATTR_NAMES,
+    POS, POS_VI, GROUP, POS_ORDER, FORMATIONS, LINE_W, ATTR_NAMES, GK_ATTR_NAMES, ATTR_T, GK_T: [1, -1, -10, 2, -35, 0],
     familiarity, genAttrs, potentialFor, calcValue, baseWage, makePlayer, newStats, avgRating, applyOvrDelta,
     available, effective, autoLineup, shirtNumbers,
   };

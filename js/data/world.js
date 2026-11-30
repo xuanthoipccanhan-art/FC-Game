@@ -28,15 +28,69 @@
     USA1: { floor: 63, country: "USA", name: "Major League Soccer", short: "MLS", tier: 1, color: "#1d3c78", tv: 0.3, prize: 8, cup: "US Open Cup", closed: "MLS không có xuống hạng (giống thực tế)." },
     ARG1: { floor: 63, country: "ARG", name: "Liga Profesional Argentina", short: "LPF", tier: 1, color: "#5aa9e6", tv: 0.15, prize: 6, cup: "Copa Argentina" },
     BRA1: { floor: 65, country: "BRA", name: "Brasileirão Série A", short: "BRA", tier: 1, color: "#f2c200", tv: 0.3, prize: 10, cup: "Copa do Brasil" },
+    // ===== Châu Âu mở rộng =====
+    TUR1: { floor: 62, country: "TUR", name: "Süper Lig", short: "SÜP", tier: 1, color: "#e30a17", tv: 0.3, prize: 10, cup: "Cúp Thổ Nhĩ Kỳ", closed: "Giải đóng trong game." },
+    BEL1: { floor: 61, country: "BEL", name: "Jupiler Pro League", short: "JPL", tier: 1, color: "#c8102e", tv: 0.15, prize: 6, cup: "Cúp Bỉ", closed: "Giải đóng trong game." },
+    SCO1: { floor: 57, country: "SCO", name: "Scottish Premiership", short: "SPFL", tier: 1, color: "#4b2e83", tv: 0.12, prize: 4, cup: "Cúp Scotland", closed: "Giải đóng trong game." },
+    GRE1: { floor: 59, country: "GRE", name: "Super League Hy Lạp", short: "SLG", tier: 1, color: "#0d5eaf", tv: 0.08, prize: 3, cup: "Cúp Hy Lạp", closed: "Giải đóng trong game." },
+    AUT1: { floor: 59, country: "AUT", name: "Bundesliga Áo", short: "ÖBL", tier: 1, color: "#ed2939", tv: 0.08, prize: 3, cup: "ÖFB-Cup", closed: "Giải đóng trong game." },
+    SUI1: { floor: 59, country: "SUI", name: "Super League Thụy Sĩ", short: "SSL", tier: 1, color: "#d52b1e", tv: 0.08, prize: 3, cup: "Cúp Thụy Sĩ", closed: "Giải đóng trong game." },
+    DEN1: { floor: 58, country: "DEN", name: "Superliga Đan Mạch", short: "SLD", tier: 1, color: "#c60c30", tv: 0.08, prize: 3, cup: "Cúp Đan Mạch", closed: "Giải đóng trong game." },
+    CZE1: { floor: 57, country: "CZE", name: "Chance Liga (Séc)", short: "CZL", tier: 1, color: "#11457e", tv: 0.06, prize: 2, cup: "Cúp Séc", closed: "Giải đóng trong game." },
+    POL1: { floor: 57, country: "POL", name: "Ekstraklasa", short: "EKS", tier: 1, color: "#dc143c", tv: 0.08, prize: 3, cup: "Cúp Ba Lan", closed: "Giải đóng trong game." },
+    CRO1: { floor: 56, country: "CRO", name: "SuperSport HNL", short: "HNL", tier: 1, color: "#171796", tv: 0.05, prize: 2, cup: "Cúp Croatia", closed: "Giải đóng trong game." },
+    NOR1: { floor: 56, country: "NOR", name: "Eliteserien", short: "ELI", tier: 1, color: "#ba0c2f", tv: 0.06, prize: 2, cup: "Cúp Na Uy", closed: "Giải đóng trong game (mùa 2026 theo năm dương lịch)." },
+    SWE1: { floor: 56, country: "SWE", name: "Allsvenskan", short: "ALL", tier: 1, color: "#006aa7", tv: 0.06, prize: 2, cup: "Svenska Cupen", closed: "Giải đóng trong game (mùa 2026 theo năm dương lịch)." },
+    // ===== Châu Mỹ mở rộng =====
+    MEX1: { floor: 62, country: "MEX", name: "Liga MX", short: "LMX", tier: 1, color: "#1a7a3d", tv: 0.3, prize: 8, cup: "Copa MX", closed: "Liga MX không có xuống hạng (giống thực tế)." },
+    COL1: { floor: 57, country: "COL", name: "Liga BetPlay (Colombia)", short: "COL", tier: 1, color: "#fcd116", tv: 0.05, prize: 2, cup: "Copa Colombia", closed: "Giải đóng trong game." },
+    // ===== Châu Á =====
+    JPN1: { floor: 60, country: "JPN", name: "J1 League", short: "J1", tier: 1, color: "#bc002d", tv: 0.15, prize: 5, cup: "Cúp Hoàng đế", closed: "Giải đóng trong game." },
+    KOR1: { floor: 58, country: "KOR", name: "K League 1", short: "K1", tier: 1, color: "#003478", tv: 0.08, prize: 3, cup: "Korea Cup", closed: "Giải đóng trong game." },
+    CHN1: { floor: 57, country: "CHN", name: "Chinese Super League", short: "CSL", tier: 1, color: "#de2910", tv: 0.1, prize: 4, cup: "Cúp FA Trung Quốc", closed: "Giải đóng trong game." },
+    QAT1: { floor: 58, country: "QAT", name: "Qatar Stars League", short: "QSL", tier: 1, color: "#8a1538", tv: 0.15, prize: 5, cup: "Emir Cup", closed: "Giải đóng trong game." },
+    UAE1: { floor: 58, country: "UAE", name: "UAE Pro League", short: "UPL", tier: 1, color: "#00732f", tv: 0.15, prize: 5, cup: "President's Cup", closed: "Giải đóng trong game." },
+    AUS1: { floor: 55, country: "AUS", name: "A-League Men", short: "ALM", tier: 1, color: "#ff6a13", tv: 0.05, prize: 2, cup: "Australia Cup", closed: "A-League không có xuống hạng (giống thực tế)." },
+    THA1: { floor: 53, country: "THA", name: "Thai League 1", short: "T1", tier: 1, color: "#2d2a4a", tv: 0.04, prize: 1.5, cup: "Thai FA Cup", closed: "Giải đóng trong game." },
+    VIE1: { floor: 51, country: "VIE", name: "LPBank V.League 1", short: "VL1", tier: 1, color: "#da251d", tv: 0.03, prize: 1, cup: "Cúp Quốc gia", closed: "Giải đóng trong game." },
+    // ===== Châu Phi =====
+    EGY1: { floor: 55, country: "EGY", name: "Egyptian Premier League", short: "EPL", tier: 1, color: "#c8102e", tv: 0.05, prize: 2, cup: "Cúp Ai Cập", closed: "Giải đóng trong game." },
+    MAR1: { floor: 55, country: "MAR", name: "Botola Pro", short: "BOT", tier: 1, color: "#c1272d", tv: 0.04, prize: 2, cup: "Coupe du Trône", closed: "Giải đóng trong game." },
+    RSA1: { floor: 53, country: "RSA", name: "Betway Premiership", short: "PSL", tier: 1, color: "#007749", tv: 0.04, prize: 2, cup: "Nedbank Cup", closed: "Giải đóng trong game." },
   };
 
   // Thứ tự hiển thị nhóm giải theo quốc gia
-  FC.COUNTRY_ORDER = ["ENG", "ESP", "ITA", "GER", "FRA", "POR", "NED", "KSA", "USA", "BRA", "ARG"];
+  FC.COUNTRY_ORDER = ["ENG", "ESP", "ITA", "GER", "FRA", "POR", "NED", "TUR", "BEL", "SCO", "GRE", "AUT", "SUI", "DEN", "CZE", "POL", "CRO", "NOR", "SWE",
+    "BRA", "ARG", "COL", "MEX", "USA", "KSA", "QAT", "UAE", "JPN", "KOR", "CHN", "AUS", "THA", "VIE", "EGY", "MAR", "RSA"];
+
+  FC.CONTINENT_NAMES = { EU: "🌍 Châu Âu", AM: "🌎 Châu Mỹ", AS: "🌏 Châu Á", AF: "🌍 Châu Phi" };
+  const CONT_OF = { USA: "AM", MEX: "AM", BRA: "AM", ARG: "AM", COL: "AM", KSA: "AS", QAT: "AS", UAE: "AS", JPN: "AS", KOR: "AS", CHN: "AS", AUS: "AS", THA: "AS", VIE: "AS", EGY: "AF", MAR: "AF", RSA: "AF" };
+  FC.continentOf = (country) => CONT_OF[country] || "EU";
 
   // Cúp châu lục: số suất theo giải (lấy theo thứ hạng mùa trước, mùa đầu theo uy tín)
+  // after: giải lấy suất tiếp sau các đội đã dự cúp kia (C2 lấy đội xếp sau nhóm dự C1)
   FC.CONTINENTAL = {
-    ucl: { name: "Cúp C1 châu Âu", short: "C1", color: "#1e88e5", slots: { ENG1: 5, ESP1: 5, ITA1: 5, GER1: 5, FRA1: 4, POR1: 4, NED1: 4 }, groups: 8 },
-    lib: { name: "Copa Libertadores", short: "LIB", color: "#c9a227", slots: { BRA1: 8, ARG1: 8 }, groups: 4 },
+    ucl: { name: "Cúp C1 châu Âu", short: "C1", color: "#1e88e5", groups: 8, day: 2, prize: 25, tv: 3.5, tvWin: 2.1, conf: 25,
+      slots: { ENG1: 5, ESP1: 5, ITA1: 4, GER1: 4, FRA1: 3, POR1: 2, NED1: 2, TUR1: 2, BEL1: 1, SCO1: 1, AUT1: 1, GRE1: 1, CZE1: 1 } },
+    uel: { name: "Cúp C2 châu Âu", short: "C2", color: "#ff7a00", groups: 8, day: 4, prize: 8, tv: 1.2, tvWin: 0.6, conf: 15, after: "ucl",
+      slots: { ENG1: 3, ESP1: 3, ITA1: 3, GER1: 3, FRA1: 2, POR1: 2, NED1: 2, TUR1: 2, BEL1: 2, SCO1: 1, AUT1: 1, GRE1: 2, SUI1: 2, DEN1: 1, CZE1: 1, POL1: 1, NOR1: 1 } },
+    lib: { name: "Copa Libertadores", short: "LIB", color: "#c9a227", groups: 4, day: 3, prize: 8, tv: 0.8, tvWin: 0.5, conf: 25,
+      slots: { BRA1: 7, ARG1: 6, COL1: 3 } },
+    ccc: { name: "CONCACAF Champions Cup", short: "CCC", color: "#0aa58f", groups: 4, day: 3, prize: 5, tv: 0.5, tvWin: 0.3, conf: 20,
+      slots: { MEX1: 8, USA1: 8 } },
+    acl: { name: "AFC Champions League Elite", short: "ACL", color: "#d62e5c", groups: 4, day: 2, prize: 10, tv: 0.6, tvWin: 0.4, conf: 22,
+      slots: { KSA1: 3, JPN1: 3, KOR1: 2, CHN1: 1, QAT1: 2, UAE1: 2, AUS1: 1, THA1: 1, VIE1: 1 } },
+    caf: { name: "CAF Champions League", short: "CAF", color: "#2e7d32", groups: 4, day: 2, prize: 4, tv: 0.3, tvWin: 0.2, conf: 20,
+      slots: { EGY1: 6, MAR1: 5, RSA1: 5 } },
+  };
+  // Cúp châu lục chính của một giải: { cid, n, name } hoặc null
+  FC.contOf = function (lid) {
+    for (const [cid, C] of Object.entries(FC.CONTINENTAL)) if (!C.after && C.slots[lid]) return { cid, n: C.slots[lid], name: C.name };
+    return null;
+  };
+  FC.contSecond = function (lid) {
+    for (const [cid, C] of Object.entries(FC.CONTINENTAL)) if (C.after && C.slots[lid]) return { cid, n: C.slots[lid], name: C.name, from: (FC.CONTINENTAL[C.after].slots[lid] || 0) };
+    return null;
   };
 
   // Triết lý bóng đá
@@ -74,6 +128,18 @@
       };
       FC.WORLD.clubs.push(club);
       (FC.WORLD.byLeague[leagueId] = FC.WORLD.byLeague[leagueId] || []).push(club);
+    }
+  };
+
+  // Bổ sung cầu thủ thật cho CLB đã khai báo (bỏ qua nếu tên đã có ở CLB khác)
+  FC.addPlayers = function (clubId, str) {
+    const c = FC.WORLD.clubs.find((x) => x.id === clubId);
+    if (!c) return;
+    if (!FC._names) { FC._names = new Set(); for (const k of FC.WORLD.clubs) for (const p of k.players) FC._names.add(p[0]); }
+    for (const p of parsePlayers(str)) {
+      if (FC._names.has(p[0])) continue;
+      FC._names.add(p[0]);
+      c.players.push(p);
     }
   };
 

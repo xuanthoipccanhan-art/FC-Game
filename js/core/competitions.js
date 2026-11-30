@@ -6,8 +6,6 @@
   const COMP = {
     league: { name: "VĐQG", short: "LG", color: "#7b2ff7" },
     cup: { name: "Cúp Quốc gia", short: "CUP", color: "#e0a800" },
-    ucl: { name: "Cúp C1 châu Âu", short: "C1", color: "#1e88e5" },
-    lib: { name: "Copa Libertadores", short: "LIB", color: "#c9a227" },
     po: { name: "Play-off lên hạng", short: "PO", color: "#00b894" },
     bar: { name: "Play-off trụ hạng", short: "BAR", color: "#ff7675" },
   };
@@ -18,15 +16,15 @@
     if (f.comp === "cup") return cupName(f.key);
     if (f.comp === "po") return "Play-off " + FC.LEAGUES[f.key].name;
     if (f.comp === "bar") return "Play-off trụ hạng " + FC.LEAGUES[f.key].name;
-    return COMP[f.comp].name;
+    return (COMP[f.comp] || FC.CONTINENTAL[f.comp]).name;
   }
   function compShort(f) {
     if (f.comp === "league") return FC.LEAGUES[f.key].short;
-    return COMP[f.comp].short;
+    return (COMP[f.comp] || FC.CONTINENTAL[f.comp]).short;
   }
   function compColor(f) {
     if (f.comp === "league") return FC.LEAGUES[f.key].color;
-    return COMP[f.comp].color;
+    return (COMP[f.comp] || FC.CONTINENTAL[f.comp]).color;
   }
   function cupName(country) {
     const l = Object.values(FC.LEAGUES).find((x) => x.country === country && x.tier === 1);
@@ -93,7 +91,9 @@
     for (const lid of Object.keys(FC.LEAGUES)) {
       const teams = clubsOf(s, lid);
       if (teams.length < 2) continue;
-      const rr = roundRobin(teams);
+      let rr = roundRobin(teams);
+      // Giải quá đông (MLS, Argentina 30 đội): đá 1 lượt + một phần lượt về, tối đa 34 vòng như thực tế
+      if (rr.length > 44) rr = rr.slice(0, FC.LEAGUES[lid].rounds || 34);
       const slots = [];
       for (let w = 0; w < 40; w++) if (!BREAKS.includes(w)) slots.push(sat(w));
       const extra = Math.max(0, rr.length - slots.length);
@@ -142,7 +142,8 @@
       let teams = [];
       for (const [lid, n] of Object.entries(C.slots)) {
         const q = s.qualified && s.qualified[lid];
-        const pool = q && q.length ? q.slice(0, n) : clubsOf(s, lid).sort((a, b) => s.clubs[b].rep - s.clubs[a].rep).slice(0, n);
+        const off = C.after ? FC.CONTINENTAL[C.after].slots[lid] || 0 : 0;
+        const pool = q && q.length ? q.slice(off, off + n) : clubsOf(s, lid).sort((a, b) => s.clubs[b].rep - s.clubs[a].rep).slice(off, off + n);
         teams.push(...pool);
       }
       teams = teams.filter((id) => s.clubs[id]);
@@ -158,7 +159,7 @@
       s.cont[cid] = { groups, teams, winner: null, out: {} };
       const pattern = [[[0, 1], [2, 3]], [[3, 0], [1, 2]], [[0, 2], [3, 1]]];
       const md = [pattern[0], pattern[1], pattern[2], pattern[0].map(([a, b]) => [b, a]), pattern[1].map(([a, b]) => [b, a]), pattern[2].map(([a, b]) => [b, a])];
-      const off = cid === "ucl" ? 3 : 4;
+      const off = C.day != null ? C.day : 3;
       md.forEach((pairs, mi) => {
         const key = "g" + (mi + 1);
         const date = U.addDays(sat(CONT_WEEKS[key]), off);
@@ -168,7 +169,7 @@
       });
       const ko = G >= 8 ? ["r16", "qf", "sf", "f"] : ["qf", "sf", "f"];
       const lbl = { r16: "Vòng 1/8", qf: "Tứ kết", sf: "Bán kết", f: "Chung kết" };
-      for (const k of ko) ev(cid, cid, k, k === "f" ? (cid === "ucl" ? sat(41) : U.addDays(sat(41), 1)) : U.addDays(sat(CONT_WEEKS[k]), off), lbl[k]);
+      for (const k of ko) ev(cid, cid, k, k === "f" ? U.addDays(sat(41), cid === "ucl" ? 0 : 1) : U.addDays(sat(CONT_WEEKS[k]), off), lbl[k]);
     }
 
     calendar.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));

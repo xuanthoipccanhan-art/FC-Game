@@ -116,8 +116,9 @@
       return m;
     },
     genManager(club) {
-      const nat = FC.NAME_POOL[club.country] || "ENG";
-      return this.addManager({ name: this.genName(nat), nat, age: U.randInt(38, 62), phil: U.pick(Object.keys(FC.PHILOSOPHIES)), rating: U.clamp(Math.round(club.rep - 6 + U.rand(-5, 5)), 50, 85) });
+      const key = FC.NAME_POOL[club.country] || "ENG";
+      const nat = FC.NATIONS[club.country] ? club.country : key;
+      return this.addManager({ name: this.genName(key), nat, age: U.randInt(38, 62), phil: U.pick(Object.keys(FC.PHILOSOPHIES)), rating: U.clamp(Math.round(club.rep - 6 + U.rand(-5, 5)), 50, 85) });
     },
 
     initStaff() {
@@ -186,8 +187,10 @@
 
     genPlayer(club, pos, age, ovr, pot) {
       const home = FC.NAME_POOL[club.country] || "ENG";
-      const nat = Math.random() < 0.72 ? home : U.pick(Object.keys(FC.NAMES));
-      const raw = [this.genName(nat), pos, age, U.clamp(ovr, 40, 86), nat, pot];
+      const local = Math.random() < 0.72;
+      const key = local ? home : U.pick(Object.keys(FC.NAMES));
+      const nat = local && FC.NATIONS[club.country] ? club.country : key === "ARA" ? U.pick(["QAT", "UAE", "KSA"]) : key;
+      const raw = [this.genName(key), pos, age, U.clamp(ovr, 40, 86), nat, pot];
       const p = PL.makePlayer(raw, club.id, 0, club.rep);
       p.gen = true;
       p.peak = p.ovr;
@@ -235,7 +238,7 @@
         else { target = Math.round(n * 0.6); text = "Trụ vững ở nửa trên/giữa bảng"; }
       } else {
         const rel = L.relegate || 0;
-        const cont = FC.CONTINENTAL.ucl.slots[u.league] || FC.CONTINENTAL.lib.slots[u.league] || 0;
+        const cont = (FC.contOf(u.league) || { n: 0 }).n;
         if (rank <= 1) { target = 1; text = `Vô địch ${L.name}`; }
         else if (rank <= 3 && u.rep >= 88) { target = 2; text = `Cạnh tranh chức vô địch ${L.name} (Top 2)`; }
         else if (cont && rank <= cont) { target = cont; text = `Giành vé dự cúp châu lục (Top ${cont})`; }
@@ -246,6 +249,7 @@
       }
       Object.assign(s.board, { target, targetText: text, expectedRank: rank });
       if (initial) s.board.confidence = 65;
+      if (FC.career) { FC.career.setObjectives(this, initial); FC.career.ensure(s); }
     },
     changeConfidence(d) {
       const b = this.s.board;
@@ -417,9 +421,10 @@
         if (info.champion === s.userClub) {
           s.manager.trophies.push({ season: this.seasonLabel(), name: compName, club: w.name });
           this.mail("Ban lãnh đạo", `🏆 VÔ ĐỊCH ${compName.toUpperCase()}!`, `Chúc mừng! ${w.name} đã giành ${compName} mùa ${this.seasonLabel()}. Ban lãnh đạo và CĐV vô cùng hạnh phúc.`, "trophy");
-          this.changeConfidence(ev.comp === "ucl" || ev.comp === "lib" ? 25 : ev.comp === "league" ? 20 : 10);
+          const CC = FC.CONTINENTAL[ev.comp];
+          this.changeConfidence(CC ? CC.conf : ev.comp === "league" ? 20 : 10);
           s.fans = U.clamp(s.fans + 15, 0, 100);
-          this.payPrize(ev.comp === "ucl" ? 25 : ev.comp === "lib" ? 8 : ev.comp === "cup" ? 4 : 0);
+          this.payPrize(CC ? CC.prize : ev.comp === "cup" ? 4 : 0);
         }
         const L = FC.LEAGUES[ev.key];
         if (ev.comp !== "league" || (L && L.tier === 1)) EV.news(this, "award", `🏆 ${w.name} vô địch ${compName} ${this.seasonLabel()}!`, { clubs: [w.id] });
@@ -476,6 +481,7 @@
         p.morale = U.clamp(p.morale + (won ? 2 : lost ? -2.5 : 0) + (r.r >= 7.5 ? 1.5 : r.r < 5.8 ? -1.5 : 0), 5, 100);
         if (pid === res.motm) st.motm++;
       }
+      if (FC.career) { FC.career.afterAnyMatch(s, res); if (isUser) FC.career.afterUserMatch(this, res); }
       res.goals.forEach((gs) => gs.forEach((g) => {
         const p = s.players[g.pid];
         if (p) { p.stats.goals++; p.career.goals++; }
@@ -522,8 +528,9 @@
           u.money += t;
           f.result.attendance = att;
         }
-        let tv = f.comp === "league" ? L.tv : f.comp === "ucl" ? 3.5 : f.comp === "lib" ? 0.8 : 0.3;
-        if ((f.comp === "ucl" || f.comp === "lib") && res.winner === side) tv += f.comp === "ucl" ? 2.1 : 0.5;
+        const CC = FC.CONTINENTAL[f.comp];
+        let tv = f.comp === "league" ? L.tv : CC ? CC.tv : 0.3;
+        if (CC && res.winner === side) tv += CC.tvWin;
         fin.income.tv += tv;
         u.money += tv;
         const m = s.manager;
@@ -627,6 +634,7 @@
         }
       }
       this.trainingWeek();
+      if (FC.career) FC.career.weekly(this);
       for (const m of Object.values(s.managers)) {
         if (!m.club || m.fam >= 1) continue;
         const g = m.id === "user" ? 0.022 * (0.7 + this.staffRating("assistant") / 30) * (s.training.focus === "tactical" ? 1.3 : 1) : 0.03;
@@ -662,7 +670,7 @@
         if (fa) { TR.moveTo(s, fa, c.id, 0, TR.wageDemand(s, fa, c.id), U.randInt(1, 3)); this.reportDeal({ pid: fa.id, from: null, to: c.id, fee: 0 }); }
       }
       const day = U.toDate(s.date).getUTCDate();
-      if (day <= 7) { this.monthlyReview(); EV.monthlyManagers(this); }
+      if (day <= 7) { this.monthlyReview(); EV.monthlyManagers(this); if (FC.career) FC.career.monthly(this); }
       if (u.money < -30) this.changeConfidence(-2);
       if (s.fans < 20) this.changeConfidence(-1);
       if (s.board.confidence <= 0 && !s.sacked) this.sack();
@@ -908,7 +916,7 @@
       this.s.inbox.forEach((m) => { if (m.actions && m.type === "offer" && !m.actions.some((a) => live.has(a.id))) m.actions = null; });
     },
 
-    signPlayer(pid, fee, wage, years) {
+    signPlayer(pid, fee, wage, years, terms) {
       const s = this.s;
       const p = s.players[pid];
       const u = this.user;
@@ -917,6 +925,7 @@
       if (fee > u.transferBudget + 0.001) return { ok: false, msg: "Không đủ ngân sách chuyển nhượng." };
       const from = p.clubId ? s.clubs[p.clubId].name : "tự do";
       TR.moveTo(s, p, u.id, fee, wage, years);
+      if (terms && FC.career) FC.career.applyTerms(this, pid, Object.assign({}, terms, { wage, years }));
       s.shortlist = s.shortlist.filter((x) => x !== pid);
       if (p.ovr >= 80) s.fans = U.clamp(s.fans + 5, 0, 100);
       this.mail("Giám đốc thể thao", `Hoàn tất chiêu mộ ${p.name}`, `${p.name} (${p.pos}, ${p.ovr}) đã gia nhập từ ${from}. Phí: ${fee ? U.money(fee) : "miễn phí"}, lương ${U.wage(wage)}, hợp đồng ${years} năm.`, "transfer");
@@ -986,6 +995,7 @@
         cupRun: s.cups[u.country] ? (s.cups[u.country].winner === u.id ? "Vô địch" : s.cups[u.country].out[u.id] || "—") : "—",
         contRun: Object.entries(s.cont).map(([k, c]) => (c.teams.includes(u.id) ? `${FC.CONTINENTAL[k].short}: ${c.winner === u.id ? "Vô địch" : c.out[u.id] || "—"}` : null)).filter(Boolean).join(", ") || "Không tham dự",
         cupWinner: s.cups[u.country] ? s.cups[u.country].winner : null, uclWinner: s.cont.ucl ? s.cont.ucl.winner : null, libWinner: s.cont.lib ? s.cont.lib.winner : null,
+        contWinners: Object.keys(s.cont).map((k) => [FC.CONTINENTAL[k] ? FC.CONTINENTAL[k].name : k, s.cont[k].winner]),
         topScorer: top ? { name: top.name, club: top.clubId, goals: top.stats.goals } : null,
         potm: potm ? { name: potm.name, club: potm.clubId, r: PL.avgRating(potm).toFixed(2) } : null,
         ballon: award.ballon[0] || null, golden: award.golden,
@@ -997,6 +1007,7 @@
       if (myMove && myMove.dir === "down") d -= 25;
       if (myMove && myMove.dir === "up") d += 20;
       this.changeConfidence(d);
+      if (FC.career) FC.career.seasonEndBoard(this);
       s.lastSummary = summary;
       if (this.seasonNo() >= MAX_SEASONS) { s.careerOver = true; return; }
       if (s.board.confidence <= 0) this.sack();
@@ -1119,6 +1130,7 @@
       const bonus = last && last.met ? 1.25 : 0.9;
       const tierF = FC.LEAGUES[u.league].tier === 2 ? 0.4 : 1;
       u.transferBudget = Math.max(5, Math.round((Math.max(0, u.transferBudget) * 0.5 + (10 + (u.rep - 55) * 3) * bonus * tierF) * 10) / 10);
+      if (FC.career) FC.career.applyBudgetModifier(this);
       s.seasonEnded = false;
       s.youthIntakeDone = false;
       s.date = `${s.season}-07-01`;
@@ -1177,6 +1189,7 @@
       const s = JSON.parse(raw);
       if (s.v !== 2) return false;
       this.s = s;
+      if (FC.career) FC.career.ensure(s);
       return true;
     },
     saveMeta(slot) { try { return JSON.parse(localStorage.getItem("pitchboss27_meta_" + slot)); } catch (e) { return null; } },

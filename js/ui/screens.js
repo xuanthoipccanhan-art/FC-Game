@@ -22,9 +22,11 @@
 
   function zoneOf(lid, i, n) {
     const L = FC.LEAGUES[lid];
-    const cont = FC.CONTINENTAL.ucl.slots[lid] || FC.CONTINENTAL.lib.slots[lid] || 0;
+    const cont = (FC.contOf(lid) || { n: 0 }).n;
+    const c2 = FC.contSecond(lid);
     if (L.tier === 1) {
       if (i < cont) return "zone-ucl";
+      if (c2 && i >= c2.from && i < c2.from + c2.n) return "zone-eur";
       if (L.relegate && i >= n - L.relegate) return "zone-rel";
       if (L.barrage && i === n - L.relegate - 1) return "zone-eur";
     } else {
@@ -35,9 +37,10 @@
   }
   function legend(lid) {
     const L = FC.LEAGUES[lid];
-    const cont = FC.CONTINENTAL.ucl.slots[lid] ? "Cúp C1" : FC.CONTINENTAL.lib.slots[lid] ? "Copa Libertadores" : null;
+    const co = FC.contOf(lid), c2 = FC.contSecond(lid);
+    const cont = co ? co.name : null;
     if (L.tier === 2) return `<span style="color:var(--accent2)">▌</span> Lên hạng trực tiếp &nbsp; ${L.playoff ? '<span style="color:var(--orange)">▌</span> Play-off lên hạng' : ""}`;
-    return `${cont ? `<span style="color:var(--accent2)">▌</span> Dự ${cont} &nbsp; ` : ""}${L.relegate ? `<span style="color:var(--red)">▌</span> Xuống hạng &nbsp; ` : ""}${L.barrage ? '<span style="color:var(--orange)">▌</span> Play-off trụ hạng' : ""}${L.closed ? esc(L.closed) : ""}`;
+    return `${cont ? `<span style="color:var(--accent2)">▌</span> Dự ${cont} &nbsp; ` : ""}${c2 ? `<span style="color:var(--orange)">▌</span> Dự ${c2.name} &nbsp; ` : ""}${L.relegate ? `<span style="color:var(--red)">▌</span> Xuống hạng &nbsp; ` : ""}${L.barrage ? '<span style="color:var(--orange)">▌</span> Play-off trụ hạng' : ""}${L.closed ? esc(L.closed) : ""}`;
   }
 
   function leagueTableHtml(lid, compact) {
@@ -69,42 +72,127 @@
     return items.slice(0, max).map((n) => `<div class="list-item" ${n.pid && G.s.players[n.pid] ? `data-act="player" data-id="${n.pid}" style="cursor:pointer"` : ""}><span>${NEWS_ICON[n.cat] || "📰"}</span><div class="grow"><div class="${n.big ? "b" : ""}">${esc(n.text)}</div><div class="tiny muted">${U.fmtDate(n.date, false)}</div></div></div>`).join("") || '<div class="empty">Chưa có tin.</div>';
   }
 
-  // ========== TỔNG QUAN ==========
+  // ========== TRUNG TÂM HLV (FC 27 MANAGER CENTRAL HUB) ==========
   App.screens.home = function () {
     const s = G.s, u = G.user;
     const nf = G.nextUserFixture();
+    const upcoming = G.userFixtures().filter((f) => !f.result).slice(0, 4);
     const recent = G.userFixtures().filter((f) => f.result).slice(-5).reverse();
     const squad = G.squad(u.id);
     const inj = squad.filter((p) => p.injury > 0 || p.suspended > 0);
     const pos = CP.position(s, u.id);
-    let next = `<div class="empty">Không còn trận đấu nào trong mùa giải.</div>`;
+    const conf = Math.round(s.board.confidence);
+    const um = G.userMgr;
+    const avgFit = Math.round(squad.reduce((a, p) => a + p.fitness, 0) / Math.max(1, squad.length));
+    const avgMor = Math.round(squad.reduce((a, p) => a + p.morale, 0) / Math.max(1, squad.length));
+
+    // Tính chỉ số ATT / MID / DEF của đội hình
+    const byGrp = (grp) => {
+      const list = squad.filter((p) => PL.GROUP[p.pos] === grp).sort((a, b) => b.ovr - a.ovr).slice(0, 4);
+      return list.length ? Math.round(list.reduce((a, p) => a + p.ovr, 0) / list.length) : 70;
+    };
+    const attOvr = byGrp("ATT"), midOvr = byGrp("MID"), defOvr = byGrp("DEF");
+
+    // 3 ngôi sao nổi bật trong đội (Chân sút số 1, Ngôi sao OVR cao nhất, Thần đồng trẻ)
+    const topScorer = squad.slice().sort((a, b) => b.stats.goals - a.stats.goals || b.ovr - a.ovr)[0];
+    const starPlayer = squad.slice().sort((a, b) => b.ovr - a.ovr)[0];
+    const wonderkid = squad.filter((p) => p.age <= 22).sort((a, b) => b.pot - a.pot || b.ovr - a.ovr)[0] || squad[squad.length - 1];
+
+    let nextCard = `<div class="empty">Không còn trận đấu nào trong mùa giải này.</div>`;
     if (nf) {
       const home = s.clubs[nf.home], away = s.clubs[nf.away];
-      next = `<div class="vs"><div class="t">${FC.crest(home, 64)}<span>${esc(home.name)}</span></div><div class="mid">VS</div><div class="t">${FC.crest(away, 64)}<span>${esc(away.name)}</span></div></div>
-        <div class="center" style="margin-top:10px">${h.compTag(nf)} ${CP.roundLabel(s, nf)} · ${U.fmtDate(nf.date)}<br><span class="small muted">${nf.neutral ? "Sân trung lập" : esc(home.stadium)}</span></div>`;
+      nextCard = `
+        <div class="hub-match-hero">
+          <img src="${App.assets.tunnel}" alt="Sân vận động ngày thi đấu" class="hub-match-bg" referrerPolicy="no-referrer" />
+          <div class="hub-match-scrim"></div>
+          <div class="hub-match-body">
+            <div class="hub-match-meta">${FC.comp.compName(nf)} · ${CP.roundLabel(s, nf)} · ${U.fmtDate(nf.date)} · ${nf.neutral ? "Sân trung lập" : esc(home.stadium)}</div>
+            <div class="vs">
+              <div class="t">${FC.crest(home, 64)}<span class="vs-name">${esc(home.name)}</span></div>
+              <div class="mid">VS</div>
+              <div class="t">${FC.crest(away, 64)}<span class="vs-name">${esc(away.name)}</span></div>
+            </div>
+            <div class="hub-match-foot">
+              <div class="hub-ovr-trio tabular">
+                <span>CÔNG <b>${attOvr}</b></span>
+                <span class="meta-sep">·</span>
+                <span>GIỮA <b>${midOvr}</b></span>
+                <span class="meta-sep">·</span>
+                <span>THỦ <b>${defOvr}</b></span>
+              </div>
+              <div class="row" style="gap:8px">
+                <button class="btn sm" data-act="nav" data-id="tactics">Đội hình &amp; Chiến thuật</button>
+                <button class="btn sm primary" data-act="advance">Tới trận đấu ▶</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
     }
-    const conf = s.board.confidence;
-    const um = G.userMgr;
-    return `<h2 class="title">Tổng quan <span class="tag">${h.league(u.league)}</span></h2>
-      ${s.pendingEvents.length ? `<div class="card" style="margin-bottom:14px;border-color:var(--gold)"><div class="row between"><b>⚠️ Có ${s.pendingEvents.length} sự kiện cần bạn quyết định</b><button class="btn gold" data-act="openEvents">Xử lý ngay</button></div></div>` : ""}
-      <div class="grid g3">
-        <div class="card nextmatch"><h3>⚽ Trận đấu tiếp theo</h3>${next}</div>
-        <div class="card"><h3>🏆 ${esc(FC.LEAGUES[u.league].short)} <span class="sp tag blue">Hạng ${pos}</span></h3>${leagueTableHtml(u.league, true)}
-          <button class="btn sm ghost" style="margin-top:8px" data-act="nav" data-id="tables">Xem bảng đầy đủ →</button></div>
-        <div class="card"><h3>🏛️ Ban lãnh đạo & CĐV</h3>
-          <div class="small muted">Mục tiêu mùa giải</div><div class="b" style="margin-bottom:10px">${esc(s.board.targetText)}</div>
-          <div class="small muted">Độ tín nhiệm: <b style="color:var(--text)">${Math.round(conf)}%</b></div>
-          <div class="conf" style="margin:8px 0 10px"><i style="left:${conf}%"></i></div>
-          <div class="small muted">Tâm trạng CĐV: <b style="color:var(--text)">${Math.round(s.fans)}%</b></div>${h.bar(s.fans)}
-          <div class="kv small" style="margin-top:10px"><span class="k">Ngân sách chuyển nhượng</span><span class="v">${U.money(u.transferBudget)}</span>
-          <span class="k">Quỹ lương</span><span class="v">${U.wage(G.wageBill(u.id))} / ${U.wage(u.wageBudget)}</span>
-          <span class="k">Triết lý (thấm nhuần)</span><span class="v">${esc(FC.PHILOSOPHIES[um.phil].short)} · ${Math.round(um.fam * 100)}%</span></div></div>
+
+    const starMini = (label, p, metric) => p ? `<button class="star-card" data-act="player" data-id="${p.id}">
+      <div class="tiny muted">${label}</div>
+      <div class="row between" style="margin-top:6px">
+        <div class="grow left-txt">
+          <div class="b">${esc(p.name)}</div>
+          <div class="tiny muted">${p.pos} · ${p.age} tuổi · ${metric}</div>
+        </div>
+        ${h.ovr(p.ovr)}
       </div>
-      <div class="grid g3" style="margin-top:14px">
-        <div class="card"><h3>📅 Kết quả gần đây</h3>${recent.length ? `<table class="tbl"><tbody>${recent.map((f) => fixtureRow(f, u.id)).join("")}</tbody></table>` : '<div class="empty">Chưa có trận nào.</div>'}</div>
-        <div class="card"><h3>🩹 Tình trạng đội</h3>${inj.length ? inj.map((p) => `<div class="list-item">${h.pos(p.pos)}<div class="grow">${h.pname(p)}<div class="tiny muted">${p.injury > 0 ? esc(p.injuryName) + ` · ~${Math.ceil(p.injury / 7)} tuần` : `Treo giò ${p.suspended} trận`}</div></div></div>`).join("") : '<div class="empty">Toàn đội khoẻ mạnh, sẵn sàng thi đấu.</div>'}
-          <div class="small muted" style="margin-top:8px">Thể lực TB: <b>${Math.round(squad.reduce((a, p) => a + p.fitness, 0) / squad.length)}%</b> · Tinh thần TB: <b>${Math.round(squad.reduce((a, p) => a + p.morale, 0) / squad.length)}</b></div></div>
-        <div class="card"><h3>📰 Tin nóng <button class="btn sm ghost sp" data-act="nav" data-id="news">Tất cả</button></h3>${newsList(s.news, 6)}</div>
+    </button>` : "";
+
+    return `
+      ${s.pendingEvents.length ? `<div class="alert-bar"><div><b>Bạn có ${s.pendingEvents.length} quyết định quan trọng đang chờ</b><div class="tiny muted">Ban lãnh đạo, cầu thủ hoặc nhà tài trợ đang cần phản hồi của bạn</div></div><button class="btn gold sm" data-act="openEvents">Xử lý ngay</button></div>` : ""}
+
+      <div class="hub-top-grid">
+        <div class="card no-pad">${nextCard}</div>
+        <div class="card col between-col">
+          <div>
+            <div class="section-head">
+              <h3>Đánh giá HLV (Manager Rating)</h3>
+              <span class="mgr-rating tabular ${conf >= 70 ? "ok" : conf >= 45 ? "warn" : "bad"}">${conf}</span>
+            </div>
+            <div class="small muted">Mục tiêu mùa giải</div>
+            <div class="b" style="margin:2px 0 12px">${esc(s.board.targetText)}</div>
+            <div class="conf" style="margin-bottom:14px"><i style="left:${conf}%"></i></div>
+            <div class="kv small">
+              <span class="k">Vị trí ${esc(FC.LEAGUES[u.league].short)}</span><span class="v tabular">Hạng ${pos}</span>
+              <span class="k">Ủng hộ từ CĐV</span><span class="v tabular">${Math.round(s.fans)}%</span>
+              <span class="k">Triết lý chiến thuật</span><span class="v">${esc(FC.PHILOSOPHIES[um.phil].short)} (${Math.round(um.fam * 100)}%)</span>
+              <span class="k">Thể lực / Tinh thần</span><span class="v tabular">${avgFit}% / ${avgMor}</span>
+            </div>
+          </div>
+          <div class="budget-shift">
+            <div class="tiny muted" style="margin-bottom:6px">Phân bổ ngân sách (FC 27): <b>${U.money(u.transferBudget)}</b> CN · <b>${U.wage(u.wageBudget)}</b> lương</div>
+            <div class="row" style="gap:6px">
+              <button class="btn sm grow" data-act="rebalanceBudget" data-delta="5">+Quỹ lương (€5M)</button>
+              <button class="btn sm grow" data-act="rebalanceBudget" data-delta="-5">+Ngân sách CN (€5M)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="star-strip">
+        ${starMini("Ngôi sao chủ lực", starPlayer, `Tiềm năng ${starPlayer ? starPlayer.pot : ""}`)}
+        ${starMini("Chân sút dẫn đầu", topScorer, `${topScorer ? topScorer.stats.goals : 0} bàn · ${topScorer ? topScorer.stats.assists : 0} kiến tạo`)}
+        ${starMini("Tài năng trẻ sáng giá", wonderkid, `Tiềm năng ${wonderkid ? wonderkid.pot : ""}`)}
+      </div>
+
+      <div class="grid g3" style="margin-top:16px">
+        <div class="card">
+          <div class="section-head"><h3>Bảng xếp hạng ${esc(FC.LEAGUES[u.league].short)}</h3><button class="btn sm ghost" data-act="nav" data-id="tables">Xem đầy đủ</button></div>
+          ${leagueTableHtml(u.league, true)}
+        </div>
+        <div class="card">
+          <div class="section-head"><h3>Lịch thi đấu sắp tới</h3><button class="btn sm ghost" data-act="nav" data-id="fixtures">Lịch đầy đủ</button></div>
+          ${upcoming.length ? `<table class="tbl"><tbody>${upcoming.map((f) => fixtureRow(f, u.id)).join("")}</tbody></table>` : '<div class="empty">Không còn lịch đấu.</div>'}
+          <div class="section-head" style="margin-top:14px"><h3>Tình trạng chấn thương</h3></div>
+          ${inj.length ? inj.map((p) => `<div class="list-item small">${h.pos(p.pos)}<div class="grow">${h.pname(p)}<div class="tiny muted">${p.injury > 0 ? esc(p.injuryName) + ` · ~${Math.ceil(p.injury / 7)} tuần` : `Treo giò ${p.suspended} trận`}</div></div></div>`).join("") : '<div class="tiny muted">Toàn đội khỏe mạnh, sẵn sàng thi đấu.</div>'}
+        </div>
+        <div class="card">
+          <div class="section-head"><h3>Tin nóng &amp; Kết quả</h3><button class="btn sm ghost" data-act="nav" data-id="news">Tất cả</button></div>
+          ${newsList(s.news, 5)}
+          ${recent.length ? `<div class="tiny muted" style="margin-top:10px">Trận gần nhất: ${recent.slice(0, 3).map((f) => `${esc(s.clubs[f.home === u.id ? f.away : f.home].short)} ${f.result.hg}-${f.result.ag}`).join(" · ")}</div>` : ""}
+        </div>
       </div>`;
   };
   App.on("openEvents", function () { this.checkEvents(); });
@@ -170,6 +258,8 @@
     const t = u.tactics;
     if (!t.lineup || t.lineup.length !== PL.FORMATIONS[t.formation].length) G.autoPick(u);
     const st = App.st.tac || (App.st.tac = { sel: null });
+    const TT = FC.tactics;
+    TT.ensureTactics(u, G.userMgr.phil);
     const slots = PL.FORMATIONS[t.formation];
     const used = new Set(t.lineup.filter(Boolean));
     const benchIds = (t.bench || []).filter((id) => !used.has(id) && u.players.includes(id) && !G.s.players[id].res);
@@ -194,6 +284,7 @@
         return `<div class="slot ${p ? "" : "empty"} ${selected ? "sel" : ""}" style="left:${sl[1]}%;top:${sl[2]}%" data-act="tacSlot" data-id="${i}">
           <div class="dot">${p ? p.ovr : "+"}</div>
           <div class="nm">${p ? esc(p.name.split(" ").slice(-1)[0]) : "Trống"}</div>
+          ${p ? `<div class="rl">${esc(TT.roleDef(sl[0], t.roles[i] || TT.bestRole(p, sl[0])).short)}${t.ins[i] && Object.values(t.ins[i]).some(Boolean) ? " ✎" : ""}</div>` : ""}
           ${p ? `<div class="fitbar"><i style="width:${p.fitness}%;${p.fitness < 70 ? "background:#ffb347" : ""}"></i></div>` : ""}
           <div class="sp ${fam < 0.93 ? "warn" : ""}">${sl[0]}${p && fam < 0.93 ? " ⚠" : ""}${p && (p.injury > 0 || p.suspended > 0) ? " ⛔" : ""}</div></div>`;
       }).join("")}</div>`;
@@ -212,7 +303,8 @@
             <button class="btn sm" data-act="autoPickRotate">🔄 Xoay tua (ưu tiên thể lực)</button>
           </div>
           <div style="max-width:480px;margin:0 auto">${pitch}</div>
-          <p class="tiny muted center">Bấm vào một cầu thủ trên sân rồi chọn cầu thủ khác (trên sân, dự bị hoặc dự trữ) để hoán đổi. ⚠ = sai vị trí sở trường.</p>
+          <p class="tiny muted center">Bấm vào một cầu thủ trên sân để giao <b>vai trò & chỉ đạo cá nhân</b>; bấm tiếp cầu thủ khác (trên sân, dự bị, dự trữ) để hoán đổi. ⚠ = sai vị trí sở trường. ✎ = có chỉ đạo riêng.</p>
+          ${st.sel && st.sel.type === "slot" && t.lineup[st.sel.i] ? rolePanel(st.sel.i) : `<div class="row" style="justify-content:center;gap:8px"><button class="btn sm" data-act="tacBoard">📋 Bảng vai trò toàn đội</button><button class="btn sm" data-act="tacRolesAuto">🤖 Vai trò phù hợp nhất</button></div>`}
         </div>
         <div class="col">
           <div class="card"><h3>🧠 Triết lý bóng đá</h3>
@@ -220,6 +312,10 @@
             <p class="small muted" style="margin:8px 0">${esc(phil.desc)}</p>
             <div class="small">Mức độ thấm nhuần: <b>${Math.round(um.fam * 100)}%</b></div>${h.bar(um.fam * 100)}
             <p class="tiny muted">Đổi triết lý sẽ đưa mức thấm nhuần về 30%. Trợ lý giỏi & trọng tâm tập "Chiến thuật" giúp tăng nhanh hơn. Hiệu quả triết lý tỉ lệ với mức thấm nhuần.</p>
+          </div>
+          <div class="card"><h3>🧩 Chiến thuật đội</h3>
+            <select data-change="tacPreset" style="width:100%;margin-bottom:10px"><option value="">— Áp dụng mẫu chiến thuật —</option>${Object.entries(TT.PRESETS).map(([k, pr]) => `<option value="${k}">${esc(pr.name)}</option>`).join("")}</select>
+            <div class="col">${Object.entries(TT.TEAM).map(([k, T]) => `<div><div class="small muted">${T.name}</div><div class="sel-pill">${T.opts.map((o, v) => `<button class="${t[k] === v ? "on" : ""}" data-act="tacTeam" data-k="${k}" data-v="${v}" title="${esc(T.desc[v] || "")}">${o}</button>`).join("")}</div>${T.desc[t[k]] ? `<div class="tiny muted" style="margin-top:3px">${esc(T.desc[t[k]])}</div>` : ""}</div>`).join("")}</div>
           </div>
           <div class="card"><h3>⚙️ Chỉ đạo</h3><div class="col">
             ${slider("mentality", MENT, t.mentality)}${slider("pressing", PRESS, t.pressing)}${slider("tempo", TEMPO, t.tempo)}
@@ -236,6 +332,43 @@
         </div>
       </div>`;
   };
+  function rolePanel(i) {
+    const u = G.user, t = u.tactics, TT = FC.tactics;
+    const pos = PL.FORMATIONS[t.formation][i][0];
+    const p = G.s.players[t.lineup[i]];
+    const cur = t.roles[i] || TT.bestRole(p, pos);
+    const stars = (v) => { const n = Math.round(v * 5); return `<span style="color:var(--gold)">${"★".repeat(n)}</span><span class="muted">${"★".repeat(5 - n)}</span>`; };
+    const roles = Object.entries(TT.rolesFor(pos)).map(([k, r]) => `<label class="list-item" style="cursor:pointer;align-items:flex-start;padding:8px;border-radius:8px;${cur === k ? "background:color-mix(in srgb,var(--accent) 14%,transparent)" : ""}"><input type="radio" name="role${i}" ${cur === k ? "checked" : ""} data-change="tacRole" data-slot="${i}" value="${k}"><div class="grow"><div class="b small">${esc(r.name)} <span class="tiny">${stars(TT.suit(p, pos, k))}</span></div><div class="tiny muted">${esc(r.desc)}</div></div></label>`).join("");
+    const ins = t.ins[i] || {};
+    const instr = pos === "GK" ? "" : Object.entries(TT.INSTR).map(([k, I]) => `<div><div class="tiny muted">${I.name}</div><div class="sel-pill">${I.opts.map((o, v) => `<button class="${(ins[k] || 0) === v - 1 ? "on" : ""}" data-act="tacIns" data-slot="${i}" data-k="${k}" data-v="${v - 1}">${o}</button>`).join("")}</div></div>`).join("");
+    return `<div class="card" style="box-shadow:none;margin-top:10px"><div class="row between"><h3 style="margin:0">🎯 ${esc(p.name)} · ${pos}</h3><button class="btn sm ghost" data-act="tacDesel">✕</button></div>
+      <div class="tiny muted" style="margin:4px 0 8px">Sao = mức phù hợp của vai trò với chỉ số cầu thủ (càng nhiều sao càng hiệu quả).</div>
+      <div class="col" style="gap:4px">${roles}</div>
+      ${instr ? `<h4 style="margin:12px 0 6px">Chỉ đạo cá nhân</h4><div class="col">${instr}</div><button class="btn sm" style="margin-top:8px" data-act="tacInsReset" data-slot="${i}">Xoá chỉ đạo riêng</button>` : ""}</div>`;
+  }
+  App.on("tacTeam", function (d) { G.user.tactics[d.k] = +d.v; this.render(); });
+  App.on("tacPreset", function (d, el) { if (!el.value) return; FC.tactics.applyPreset(G.user, el.value); this.toast(`Đã áp dụng mẫu: ${esc(FC.tactics.PRESETS[el.value].name)}`); this.render(); });
+  App.on("tacRole", function (d, el) { G.user.tactics.roles[+d.slot] = el.value; this.render(); });
+  App.on("tacIns", function (d) { const t = G.user.tactics; const i = +d.slot; t.ins[i] = Object.assign({}, t.ins[i] || {}, { [d.k]: +d.v }); this.render(); });
+  App.on("tacInsReset", function (d) { G.user.tactics.ins[+d.slot] = null; this.render(); });
+  App.on("tacDesel", function () { App.st.tac.sel = null; this.render(); });
+  App.on("tacRolesAuto", function () {
+    const t = G.user.tactics, TT = FC.tactics;
+    t.roles = PL.FORMATIONS[t.formation].map((sl, i) => (t.lineup[i] ? TT.bestRole(G.s.players[t.lineup[i]], sl[0]) : null));
+    this.toast("Đã chọn vai trò phù hợp nhất cho từng cầu thủ."); this.render();
+  });
+  App.on("tacBoard", function () {
+    const t = G.user.tactics, TT = FC.tactics;
+    const rows = PL.FORMATIONS[t.formation].map((sl, i) => {
+      const p = t.lineup[i] ? G.s.players[t.lineup[i]] : null;
+      if (!p) return "";
+      const cur = t.roles[i] || TT.bestRole(p, sl[0]);
+      const ins = t.ins[i] || {};
+      const insTxt = Object.entries(ins).filter(([, v]) => v).map(([k, v]) => TT.INSTR[k].opts[v + 1]).join(", ");
+      return `<tr><td>${h.pos(sl[0])}</td><td><b>${esc(p.name)}</b></td><td><select data-change="tacRole" data-slot="${i}">${Object.entries(TT.rolesFor(sl[0])).map(([k, r]) => `<option value="${k}" ${k === cur ? "selected" : ""}>${esc(r.name)} (${Math.round(TT.suit(p, sl[0], k) * 5)}★)</option>`).join("")}</select></td><td class="tiny muted">${esc(insTxt) || "—"}</td></tr>`;
+    }).join("");
+    this.modal("Bảng vai trò toàn đội", `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>VT</th><th>Cầu thủ</th><th>Vai trò</th><th>Chỉ đạo riêng</th></tr></thead><tbody>${rows}</tbody></table></div><p class="tiny muted">Đổi vai trò ở đây sẽ áp dụng ngay. Để đặt chỉ đạo riêng, bấm vào cầu thủ trên sân.</p>`, { size: "wide", onClose: () => this.render() });
+  });
   App.on("setPhil", function (d, el) {
     const old = G.userMgr.phil;
     if (old === el.value) return;
@@ -246,6 +379,8 @@
     const u = G.user;
     const old = u.tactics.lineup || [];
     u.tactics.formation = el.value;
+    u.tactics.roles = null; u.tactics.ins = null;
+    FC.tactics.ensureTactics(u, G.userMgr.phil);
     const slots = PL.FORMATIONS[el.value];
     const pool = old.filter(Boolean).map((id) => G.s.players[id]).filter(Boolean);
     const lineup = new Array(slots.length).fill(null);
@@ -386,6 +521,8 @@
       body = `<div class="card"><div class="row" style="margin-bottom:10px"><select data-change="tblCup">${Object.keys(s.cups).map((c) => `<option value="${c}" ${c === st.cup ? "selected" : ""}>${FC.flag(c)} ${esc(CP.cupName(c))}</option>`).join("")}</select></div>
         ${bracket(evs)}${cup && cup.winner ? `<div class="center" style="margin-top:12px">🏆 Nhà vô địch: ${h.club(cup.winner, 28)}</div>` : ""}
         <p class="tiny muted">Các đội hạng 1 & hạng 2 tham dự; đội uy tín cao được miễn vòng đầu. Bán kết & chung kết đá sân trung lập. Hoà sau 90' sẽ đá hiệp phụ và luân lưu.</p></div>`;
+    } else if (!s.cont[tab]) {
+      body = `<div class="empty">Giải đấu này không diễn ra mùa này.</div>`;
     } else {
       const C = s.cont[tab];
       const groups = Object.keys(C.groups);
@@ -396,7 +533,7 @@
       }).join("")}</div>
       <div class="card" style="margin-top:14px"><h3>Vòng loại trực tiếp</h3>${bracket(ko)}${C.winner ? `<div class="center" style="margin-top:12px">🏆 Nhà vô địch: ${h.club(C.winner, 28)}</div>` : ""}</div>`;
     }
-    return `<h2 class="title">Bảng xếp hạng</h2>${tabs("tables", [["league", "Giải VĐQG"], ["cup", "Cúp quốc gia"], ["ucl", "Cúp C1 châu Âu"], ["lib", "Copa Libertadores"]])}${body}`;
+    return `<h2 class="title">Bảng xếp hạng</h2>${tabs("tables", [["league", "Giải VĐQG"], ["cup", "Cúp quốc gia"], ...Object.keys(s.cont).map((k) => [k, FC.CONTINENTAL[k].short === "C1" || FC.CONTINENTAL[k].short === "C2" ? FC.CONTINENTAL[k].name : FC.CONTINENTAL[k].short])])}${body}`;
   };
   App.on("tblLeague", function (d, el) { App.st.tbl.league = el.value; this.render(); });
   App.on("tblCup", function (d, el) { App.st.tbl.cup = el.value; this.render(); });
@@ -600,30 +737,44 @@
   App.on("acceptOffer", function (d) { const r = G.acceptOffer(d.id); this.toast(esc(r.msg), !r.ok); G.save(this.slot); this.render(); });
   App.on("rejectOffer", function (d) { const r = G.rejectOffer(d.id); this.toast(esc(r.msg), !r.ok); this.render(); });
 
-  // ========== CLB & SỰ NGHIỆP ==========
+  // ========== TỦ CÚP, CLB & HỆ THỐNG ==========
   App.screens.club = function () {
     const s = G.s, u = G.user, m = s.manager;
     const winPct = m.games ? Math.round((m.w / m.games) * 100) : 0;
-    const theme = document.documentElement.dataset.theme || "auto";
+    const theme = document.documentElement.dataset.theme || "dark";
     const lg = G.legacy();
     const um = G.userMgr;
-    return `<h2 class="title">CLB & Sự nghiệp</h2>
+    return `<h2 class="title">Tủ cúp, CLB &amp; Hệ thống</h2>
       <div class="grid g3">
-        <div class="card"><div class="row" style="gap:14px">${FC.crest(u, 64)}<div><div style="font-size:18px;font-weight:800">${esc(u.name)}</div><div class="small muted">${esc(u.stadium)} · ${u.cap.toLocaleString("vi-VN")} chỗ</div>${h.stars(u.rep)}<div>${h.league(u.league)}</div></div></div>
-          <div class="kv small" style="margin-top:12px"><span class="k">Thành phố</span><span class="v">${esc(u.city)}</span><span class="k">Thành lập</span><span class="v">${u.founded}</span><span class="k">Uy tín</span><span class="v">${Math.round(u.rep)}/100</span>
-          <span class="k">Cơ sở tập luyện</span><span class="v">Cấp ${u.facilities.training}</span><span class="k">Học viện</span><span class="v">Cấp ${u.facilities.youth}</span></div></div>
-        <div class="card"><h3>👔 HLV ${esc(m.name)} ${FC.flag(m.nat)}</h3><div class="kv small"><span class="k">Mùa giải</span><span class="v">${G.seasonNo()}/${G.MAX_SEASONS}</span><span class="k">Triết lý</span><span class="v">${esc(FC.PHILOSOPHIES[um.phil].short)}</span><span class="k">Số trận</span><span class="v">${m.games}</span><span class="k">Thắng / Hoà / Thua</span><span class="v">${m.w} / ${m.d} / ${m.l}</span><span class="k">Tỉ lệ thắng</span><span class="v">${winPct}%</span>
-          <span class="k">CLB đã dẫn dắt</span><span class="v">${m.clubs.map((c) => esc(s.clubs[c].short)).join(", ")}</span><span class="k">Điểm di sản</span><span class="v">${lg.pts} · ${esc(lg.rank)}</span></div>
-          <h3 style="margin:14px 0 8px">🏆 Danh hiệu</h3>${m.trophies.length ? m.trophies.map((t) => `<div class="list-item">🏆 <div class="grow"><b>${esc(t.name)}</b><div class="tiny muted">${esc(t.club)} · ${t.season}</div></div></div>`).join("") : '<div class="muted small">Chưa có danh hiệu nào.</div>'}</div>
-        <div class="card"><h3>💾 Hệ thống</h3><div class="col">
-          <button class="btn primary" data-act="saveGame">Lưu game (khe ${App.slot})</button>
-          <div class="row"><span class="small muted">Giao diện:</span><div class="sel-pill">${[["auto", "Tự động"], ["dark", "Tối"], ["light", "Sáng"]].map(([k, l]) => `<button class="${theme === k ? "on" : ""}" data-act="theme" data-id="${k}">${l}</button>`).join("")}</div></div>
-          <button class="btn" data-act="quitMenu">Về menu chính</button>
-          <p class="tiny muted">Logo thật đang dùng: ${Object.keys(FC.realLogos).length} CLB. Thả file vào thư mục <code>logos/</code> (vd. <code>logos/${u.id}.png</code>) để thay huy hiệu tự vẽ.</p>
-        </div></div>
+        <div class="card">
+          <div class="row" style="gap:14px">${FC.crest(u, 64)}<div><div style="font-size:18px;font-weight:700">${esc(u.name)}</div><div class="small muted">${esc(u.stadium)} · ${u.cap.toLocaleString("vi-VN")} chỗ</div><div class="small">${h.stars(u.rep)} · ${h.league(u.league)}</div></div></div>
+          <div class="kv small" style="margin-top:14px"><span class="k">Thành phố</span><span class="v">${esc(u.city)}</span><span class="k">Thành lập</span><span class="v tabular">${u.founded}</span><span class="k">Uy tín</span><span class="v tabular">${Math.round(u.rep)}/100</span>
+          <span class="k">Cơ sở tập luyện</span><span class="v tabular">Cấp ${u.facilities.training}/5</span><span class="k">Học viện trẻ</span><span class="v tabular">Cấp ${u.facilities.youth}/5</span></div>
+        </div>
+        <div class="card">
+          <div class="trophy-hero compact">
+            <img src="${App.assets.trophy}" alt="Tủ cúp HLV" class="trophy-img" referrerPolicy="no-referrer" />
+            <div class="grow">
+              <div class="tiny muted">HỒ SƠ HUẤN LUYỆN VIÊN</div>
+              <div class="b" style="font-size:18px">${esc(m.name)} ${FC.flag(m.nat)}</div>
+              <div class="tiny" style="color:var(--gold)">${esc(lg.rank)} · ${lg.pts} điểm di sản</div>
+            </div>
+          </div>
+          <div class="kv small" style="margin-top:12px"><span class="k">Mùa giải</span><span class="v tabular">${G.seasonNo()}/${G.MAX_SEASONS}</span><span class="k">Triết lý</span><span class="v">${esc(FC.PHILOSOPHIES[um.phil].short)}</span><span class="k">Thành tích</span><span class="v tabular">${m.w}T · ${m.d}H · ${m.l}B (${winPct}%)</span>
+          <span class="k">Danh hiệu</span><span class="v tabular">${m.trophies.length} cúp</span></div>
+          ${m.trophies.length ? `<div style="margin-top:10px">${m.trophies.map((t) => `<div class="list-item small"><div class="grow"><b>${esc(t.name)}</b><div class="tiny muted">${esc(t.club)} · ${t.season}</div></div></div>`).join("")}</div>` : '<div class="tiny muted" style="margin-top:10px">Chưa giành danh hiệu nào trong sự nghiệp.</div>'}
+        </div>
+        <div class="card">
+          <h3>Lưu trữ &amp; Tuỳ chỉnh</h3>
+          <div class="col" style="margin-top:10px">
+            <button class="btn primary" data-act="saveGame">Lưu sự nghiệp (Khe ${App.slot})</button>
+            <div class="row between"><span class="small muted">Giao diện</span><div class="seg-group">${[["dark", "Tối"], ["light", "Sáng"]].map(([k, l]) => `<button class="seg-btn ${theme === k ? "on" : ""}" data-act="theme" data-id="${k}">${l}</button>`).join("")}</div></div>
+            <button class="btn" data-act="quitMenu">Về màn hình chính</button>
+          </div>
+        </div>
       </div>
-      <div class="card" style="margin-top:14px"><h3>📜 Lịch sử các mùa giải</h3>${s.history.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Mùa</th><th>CLB</th><th>Giải</th><th class="num">Hạng</th><th>Mục tiêu</th><th>Cúp QG</th><th>Châu lục</th><th>Vô địch giải</th><th>Quả bóng vàng</th></tr></thead><tbody>
-        ${s.history.slice().reverse().map((x) => `<tr><td>${x.season}</td><td>${h.club(x.club, 18, true)}</td><td class="small">${esc(FC.LEAGUES[x.league].short)}${x.move ? (x.move === "up" ? " ⬆️" : " ⬇️") : ""}</td><td class="num b">${x.pos}</td><td>${x.met ? '<span class="tag green">Đạt</span>' : '<span class="tag red">Không đạt</span>'}</td><td>${esc(x.cupRun)}</td><td class="small">${esc(x.contRun)}</td><td>${h.club(x.champion, 18, true)}</td><td class="small">${x.ballon ? esc(x.ballon.name) : "—"}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Chưa hoàn thành mùa giải nào.</div>'}</div>`;
+      <div class="card" style="margin-top:16px"><h3>Lịch sử các mùa giải</h3>${s.history.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Mùa</th><th>CLB</th><th>Giải</th><th class="num">Hạng</th><th>Mục tiêu</th><th>Cúp QG</th><th>Châu lục</th><th>Vô địch giải</th><th>Quả bóng vàng</th></tr></thead><tbody>
+        ${s.history.slice().reverse().map((x) => `<tr><td class="tabular">${x.season}</td><td>${h.club(x.club, 18, true)}</td><td class="small">${esc(FC.LEAGUES[x.league].short)}</td><td class="num b tabular">${x.pos}</td><td>${x.met ? '<span class="meta-alert ok">Đạt</span>' : '<span class="meta-alert bad">Chưa đạt</span>'}</td><td>${esc(x.cupRun)}</td><td class="small">${esc(x.contRun)}</td><td>${h.club(x.champion, 18, true)}</td><td class="small">${x.ballon ? esc(x.ballon.name) : "—"}</td></tr>`).join("")}</tbody></table></div>` : '<div class="empty">Chưa hoàn thành mùa giải nào.</div>'}</div>`;
   };
   App.on("saveGame", async function () { const ok = await G.save(this.slot); this.toast(ok ? "Đã lưu game." : "Lưu thất bại.", !ok); });
   App.on("theme", function (d) {
