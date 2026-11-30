@@ -128,9 +128,10 @@
         <div class="center tiny muted" style="margin-top:4px">${h.compTag(f)} ${CP.roundLabel(s, f)} · ${f.neutral ? "Sân trung lập" : esc(home.stadium)}</div></div>
       <div class="match-body">
         <div class="col">
+          <div class="card viz-card" id="m-vizcard"><div class="row between" style="margin-bottom:8px"><h3 style="margin:0">🎥 Trực tiếp sân cỏ</h3><button class="btn sm" id="m-viz">Ẩn sân 2D</button></div><div class="viz-wrap"><canvas id="m-canvas"></canvas></div></div>
           <div class="card"><div class="row wrap between">
             <div class="row speed">${SPEEDS.map((sp, i) => `<button class="btn sm ${ui.speed === i ? "on" : ""}" data-sp="${i}">${sp.label}</button>`).join("")}</div>
-            <div class="row"><button class="btn sm" id="m-pause">⏸ Tạm dừng</button><button class="btn sm" id="m-subs">🔁 Thay người</button><button class="btn sm" id="m-tac">⚙️ Chỉ đạo</button><button class="btn sm" id="m-skip">⏭ Tới cuối</button></div>
+            <div class="row wrap"><button class="btn sm" id="m-pause">⏸ Tạm dừng</button><button class="btn sm" id="m-subs">🔁 Thay người</button><button class="btn sm" id="m-tac">⚙️ Chỉ đạo</button><button class="btn sm" id="m-skip">⏭ Tới cuối</button></div>
           </div>
           <div class="momentum" style="margin-top:12px" title="Thế trận"><i id="m-mom" style="left:0;width:50%"></i></div>
           <div class="row between tiny muted"><span>${esc(home.short)}</span><span>Thế trận</span><span>${esc(away.short)}</span></div></div>
@@ -145,22 +146,29 @@
       <div id="m-overlay"></div>`;
 
     const $ = (id) => wrap.querySelector("#" + id);
+    let viz = null, uiReady = false;
+    viz = new FC.StickMatch($("m-canvas"), sim, { onReveal: () => { if (uiReady) update(); } });
+    viz.setSpeed(ui.speed);
+    if (s.settings.viz === false) viz.setEnabled(false);
     const statRow = (lbl, a, b, fmt = (x) => x) => {
       const tot = a + b || 1;
       return `<div class="statrow"><b>${fmt(a)}</b><div><div class="lbl">${lbl}</div><div class="b2"><i style="width:${(a / tot) * 100}%"></i><i style="width:${(b / tot) * 100}%"></i></div></div><b class="right">${fmt(b)}</b></div>`;
     };
 
     const update = () => {
-      $("m-sc").textContent = `${sim.score[0]} - ${sim.score[1]}`;
+      const upto = viz && viz.enabled ? viz.revealed : sim.events.length;
+      const shownGoals = [0, 0];
+      for (let k = 0; k < upto; k++) if (sim.events[k].type === "goal") shownGoals[sim.events[k].side]++;
+      $("m-sc").textContent = `${shownGoals[0]} - ${shownGoals[1]}`;
       const ph = sim.phase;
       $("m-clock").textContent = ph === "ht" ? "Nghỉ giữa hiệp" : ph === "ft" ? (sim.pens ? `Hết giờ · Luân lưu ${sim.pens[0]}-${sim.pens[1]}` : "Hết giờ") : ph === "pre" ? "Sắp bắt đầu" : sim.half === 3 ? `Hiệp phụ ${sim.minute}'` : sim.minLabel() + "'";
       [0, 1].forEach((i) => {
-        $("m-g" + i).innerHTML = sim.sides[i].goals.map((g) => `⚽ ${esc(s.players[g.pid].name.split(" ").slice(-1)[0])} ${g.min}'${g.pen ? " (P)" : ""}`).join("<br>") +
+        $("m-g" + i).innerHTML = sim.sides[i].goals.slice(0, shownGoals[i]).map((g) => `⚽ ${esc(s.players[g.pid].name.split(" ").slice(-1)[0])} ${g.min}'${g.pen ? " (P)" : ""}`).join("<br>") +
           sim.sides[i].sentOff.map((pid) => `<br>🟥 ${esc(s.players[pid].name.split(" ").slice(-1)[0])}`).join("");
       });
       const evs = sim.events;
       const feed = $("m-feed");
-      for (; ui.shown < evs.length; ui.shown++) {
+      for (; ui.shown < upto; ui.shown++) {
         const e = evs[ui.shown];
         if (!e.text) continue;
         const ic = { goal: "⚽", yellow: "🟨", red: "🟥", injury: "🩹", sub: "🔁", save: "🧤", miss: "❌", penmiss: "❌", chance: "❗", half: "⏸", ft: "🏁" }[e.type] || "";
@@ -187,6 +195,7 @@
         const p = s.players[sl.pid];
         return `<div class="row between" style="padding:2px 0">${h.pos(sl.pos)}<span class="grow">${esc(p.name)}${sl.injured ? ' <span class="tag red">Chấn thương</span>' : ""}</span><span class="muted">${Math.round(my.fit[sl.pid])}%</span><b style="width:34px;text-align:right">${my.rating[sl.pid].toFixed(1)}</b></div>`;
       }).join("");
+      if (viz) viz.setPaused(ui.paused && !ui.finished && sim.phase !== "ht");
       $("m-pause").textContent = ui.finished ? "🏁 Kết thúc" : ui.paused ? "▶ Tiếp tục" : "⏸ Tạm dừng";
     };
 
@@ -197,7 +206,7 @@
       ui.timer = setInterval(tick, SPEEDS[ui.speed].ms);
     };
     const tick = () => {
-      if (ui.paused) return;
+      if (ui.paused || viz.busy()) return;
       const r = sim.step();
       update();
       // Tự dừng khi cầu thủ của ta chấn thương mà không tự thay
@@ -218,6 +227,7 @@
     };
     const closeLive = () => {
       stop();
+      viz.destroy();
       wrap.remove();
       document.body.style.overflow = "";
     };
@@ -295,6 +305,7 @@
     wrap.querySelectorAll("[data-sp]").forEach((b) => (b.onclick = () => {
       ui.speed = +b.dataset.sp;
       s.settings.speed = ui.speed;
+      viz.setSpeed(ui.speed);
       wrap.querySelectorAll("[data-sp]").forEach((x) => x.classList.toggle("on", x === b));
       start();
     }));
@@ -307,9 +318,22 @@
       stop();
       let r;
       do { r = sim.step(); } while (r !== "ft");
+      viz.flush();
       update();
       finish();
     };
+    const syncVizBtn = () => {
+      $("m-viz").textContent = viz.enabled ? "Ẩn sân 2D" : "🎥 Hiện sân 2D";
+      wrap.querySelector(".viz-wrap").style.display = viz.enabled ? "" : "none";
+    };
+    $("m-viz").onclick = () => {
+      viz.setEnabled(!viz.enabled);
+      s.settings.viz = viz.enabled;
+      syncVizBtn();
+      update();
+    };
+    uiReady = true;
+    syncVizBtn();
     update();
     start();
   };
